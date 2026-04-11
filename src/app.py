@@ -22,29 +22,54 @@ def allowed_file(filename):
 # endpoints
 @app.route('/')
 def home():
-    return "<p>Home</p>"
+    return '''
+    <h1>Home</h1>
+    <a href="/upload">
+        <button>Go to upload</button>
+    </a>
+    '''
 
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():
     if request.method == 'POST':
         # check if the post request has the file part
         if 'file' not in request.files:
-            flash('No file part')
-            return redirect(request.url)
+            return redirect(url_for("upload", status="empty"))
+
         file = request.files['file']
-        # If the user does not select a file, the browser submits an
-        # empty file without a filename.
-        if file.filename == '':
-            flash('No selected file')
-            return redirect(request.url)
-        if file and allowed_file(file.filename):
-            filename = secure_filename(file.filename)
-            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            return f"Uploaded {filename}"
-    return '''
+
+        # if no file selected
+        if file.filename == "":
+            return redirect(url_for("upload", status="empty"))
+
+        # if not .zip
+        if not allowed_file(file.filename):
+            return redirect(url_for("upload", status="wrong_file"))
+
+        # make sure file is safe and save
+        filename = secure_filename(file.filename)
+        file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+        
+        # reload page with success message
+        return redirect(url_for("upload", status="success"))
+    
+    # capture message if exists
+    status = request.args.get("status", "")
+
+    # decode message
+    message = ""
+    if status == "success":
+        message = "Upload successful"
+    elif status == "empty":
+        message = "No file selected"
+    elif status == "wrong_file":
+        message = "Only .zip allowed"
+        
+    return f'''
     <!doctype html>
     <title>Upload new File</title>
     <h1>Upload new File</h1>
+    <h4>{message}</h4>
     <form method=post enctype=multipart/form-data>
       <input type=file name=file>
       <input type=submit value=Upload>
