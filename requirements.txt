@@ -10,3 +10,5 @@ pytest>=7.4
 pytest-cov>=4.1
 pylint>=3.0
 black>=23.0
+Flask==3.0.0
+docker
