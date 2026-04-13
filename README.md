@@ -84,14 +84,28 @@ Your `src/` directory is empty — structure it however your tool requires.
 Common layouts:
 
 ```text
-src/
-├── monitor.sh          # Bash orchestrator
-├── analyzer.py         # Python processor
+./
 ├── Dockerfile
-├── docker-compose.yml
-└── tests/
-    └── test_analyzer.py
+├── PROPOSAL.md
+├── README.md
+├── README_PROPOSAL.md
+├── docker-compose.yml         
+├── requirements.txt            # required dependencies
+├── scripts
+│   └── setup-hooks.sh          # included in assignment
+├── src
+│   ├── app.py                  # Flask app used to upload .zip files
+│   ├── orchestrator.sh         # assignment included (template)
+│   └── processor.py            # assignment included (template)
+└── uploads                     # folder that would include any uploaded .zip files
+├── docs
+│   ├── final_rubric.md
+│   └── proposal_rubric.md
 ```
+
+Project can be run by following these steps:
+Build image with:   docker compose up --build -d
+Visit port 5000 to find the Flask app
 
 Update this `README.md` as you build so it always reflects your current
 project. By submission time it must include:
