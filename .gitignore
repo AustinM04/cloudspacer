@@ -71,3 +71,15 @@ temp/
 *.tmp
 *.bak
 *.orig
+
+# Certvot - Private keys and sensitive cert data
+/letsencrypt/archive/
+/letsencrypt/live/
+/letsencrypt/accounts/
+
+# Certbot - Logs and temp files
+/var/log/letsencrypt/
+letsencrypt.log
+certbot.log
+.certbot.lock
+*private_key*
