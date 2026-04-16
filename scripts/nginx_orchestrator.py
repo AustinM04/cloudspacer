@@ -34,7 +34,23 @@ def load_routes() -> dict[str, Any]:
 
 def unique_url(urlname: str) -> str:
     # determines if the url is unique, alters it if not, and returns it
-    pass
+    routes = load_routes()
+
+    # best case, url is already unique
+    if urlname not in routes:
+        return urlname
+    
+    # else, the name must already exist as a key
+    # append a -1 to the end, and check again
+    # if there is a -1 already, increment and try again
+    # reasonably fail safe, but you could probably 
+    # maliciously name a file and get this to break
+    i = 1
+    while True:
+        newurl = f"{urlname}-{i}"
+        if newurl not in routes:
+            return newurl
+        i += 1
 
 def add_route(urlname: str, container_name: str, port: int):
     # creates a .conf file with the route block
