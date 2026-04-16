@@ -16,6 +16,21 @@
 #   then the .json needs to be updated with the details about the new container
 # reload nginx container to add new route
 
+import os
+import json
+from typing import Any
+
+JSON_FILE = "../data/routes.json"
+
+def load_routes() -> dict[str, Any]:
+    if not os.path.exists(JSON_FILE):
+        return {}
+    
+    try:
+        with open(JSON_FILE, "r") as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        return {}
 
 def unique_url(urlname: str) -> str:
     # determines if the url is unique, alters it if not, and returns it
