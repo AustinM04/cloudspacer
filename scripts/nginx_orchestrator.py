@@ -22,16 +22,34 @@ def unique_url(urlname: str) -> str:
     pass
 
 def add_route(urlname: str, container_name: str, port: int):
+    # creates a .conf file with the route block
     pass
 
 def update_json(urlname: str, container_name: str, port: int):
+    # updates the json with container information
     pass
 
 def remove_route(urlname: str):
+    # remove the container from the .json, and its corresponding .conf
     pass
 
 def reload_nginx():
+    # reload the nginx container
+    pass
 
+def main():
+    urlname = sys.argv[1]
+    container = sys.argv[2]
+    port = sys.argv[3]
+
+    urlname = unique_url(urlname)
+
+    add_route(urlname, container, port)
+    update_json(urlname, container, port)
+    reload_nginx()
+
+if __name__ == "__main__":
+    main()
 
 
 
