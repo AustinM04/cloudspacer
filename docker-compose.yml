@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./uploads:/app/uploads
+      - ./projects:/app/projects
     ports:
       - "5000:5000"
   webserver:
