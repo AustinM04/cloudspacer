@@ -1,14 +1,36 @@
+import sys
 import docker
+import logging
+
+from docker.models.containers import Container
+
+logger = logging.getLogger(__name__)
 
 client = docker.from_env()
 
-def create_codespace(project_path, workspace_id):
-    container = client.containers.run(
+# Create codespace with a given project path
+def create_codespace(project_path: str) -> Container:
+    return client.containers.run(
         'theia-ide/theia-ide:1.70.200',
         detach=True,
-        network='theia-ide'
-        # TODO: Find how to attach multiple codespaces to the same network on the same port
-        # Will be expanded with more research
+        network='theia-ide',
+        volumes=[f'{project_path}:.']
     )
 
-# TODO: Add function to edit nginx config to add another route
+""" 
+Calls the create codspace function and prints
+the container name to stdout for the orchesrator
+to use
+"""
+def main():
+    if len(sys.argv) < 2:
+        logger.error("No path to project provided")
+        return 1
+    
+    container = create_codespace(sys.argv[1])
+    print(container.name)
+    
+
+
+if __name__ == '__main__':
+    main()
