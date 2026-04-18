@@ -1,16 +1,19 @@
 import os
 from flask import Flask, flash, request, redirect, url_for
 from werkzeug.utils import secure_filename
-
+import logging
 
 
 # where project folders will be stored
 UPLOAD_FOLDER = './uploads/'
+PROJECTS_FOLDER = './projects/'
 ALLOWED_EXTENSIONS = {'zip'}
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['PROJECTS_FOLDER'] = PROJECTS_FOLDER
 
+logger = logging.getLogger(__name__)
 # make sure folder exists
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
