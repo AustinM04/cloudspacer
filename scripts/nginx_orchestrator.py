@@ -20,6 +20,7 @@ import os
 import json
 import subprocess
 from typing import Any
+from datetime import datetime, timezone
 
 JSON_FILE = "../data/routes.json"
 NGINX_DIR = "../nginx/conf/"
@@ -56,17 +57,13 @@ def unique_url(urlname: str) -> str:
 
 def add_route(urlname: str, container_name: str, port: int):
     # creates a .conf file with the route block
-    pass
-
-def update_json(urlname: str, container_name: str, port: int):
-    # updates the json with container information
     # location /dev/urlname/ {
     #     proxy_pass http://container_name:port;
     #     proxy_set_header Host $host;
     # }
 
     # create a filename for the .conf file (just use the urlname, it is unique now)
-    filename = urlname
+    filename = f"{urlname}.conf"
 
     # store path to nginx files
     path = os.path.join(NGINX_DIR, filename)
@@ -74,7 +71,7 @@ def update_json(urlname: str, container_name: str, port: int):
     # contents of .conf file
     conf = f"""
 location /dev/{urlname}/ {{
-    proxy_pass http://{container}:{port}/;
+    proxy_pass http://{container_name}:{port}/;
     proxy_set_header Host $host;
 }}
 """
@@ -83,13 +80,54 @@ location /dev/{urlname}/ {{
     with open(path, "w") as f:
         f.write(conf.strip() + "\n")
 
+def update_json(urlname: str, container_name: str, port: int):
+    # updates the json with container information
+    
+    # get the container data
+    routes = load_routes()
+
+    # get date
+    now = datetime.now(timezone.utc).isoformat()
+    last_access = None
+
+    # add the new object
+    routes[urlname] = {
+        "container": container_name, 
+        "port": port, 
+        "created": now, 
+        "last_access": last_access 
+    }
+
+    # write to the file itself
+    with open(JSON_FILE, "w") as f:
+        json.dump(data, f, indent=2)
+
 def remove_route(urlname: str):
     # remove the container from the .json, and its corresponding .conf
-    pass
+    
+    # get json data
+    routes = load_routes()
+
+    # remove this container
+    if urlname in routes:
+        del routes[urlname]
+    
+    # rewrite file
+    with open(routes, "w") as f:
+        json.dump(routes, f, indent=2)
+    
+    # now search for and delete .conf file
+    filename = f"{urlname}.conf"
+    path = os.path.join(NGINX_DIR, filename)
+
+    if os.path.exists(path):
+        os.remove(path)
 
 def reload_nginx():
     # reload the nginx container
     subprocess.run(["nginx", "-s", "reload"])
+
+
 
 def main():
     urlname = sys.argv[1]
