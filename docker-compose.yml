@@ -37,10 +37,13 @@ services:
       - ./projects:/usr/local/bin/projects
       - ./uploads:/usr/local/bin/uploads
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/usr/local/bin/data
+      - ./nginx/conf:/usr/local/bin/nginx/conf
     networks:
       - theia-ide
 networks:
   theia-ide:
+    name: theia-ide
     driver: bridge 
     driver_opts:
       com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
