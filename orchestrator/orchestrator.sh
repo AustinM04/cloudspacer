@@ -21,7 +21,8 @@
 #   3 - Dependency error
 ################################################################################
 
-set -euo pipefail
+# Disable pipefail to let polling loop continue through failures
+#set -euo pipefail
 
 # ------------------------------------------------------------------------------
 # Global constants — update paths to match your project layout
@@ -199,8 +200,8 @@ setup_codespaces() {
         log_info "[DRY RUN] Would execute step two — skipping."
         return 0
     fi
-
-    local readarray pending_jobs=$(find  "$JOBS_DIR" -type f -name "*.zip")
+    local pending_jobs=()
+    readarray -d '' -t pending_jobs < <(find  "$JOBS_DIR" -type f -name "*.zip" -print0)
     for job in "${pending_jobs[@]}"; do
         log_info "Setting up codespace for ${job}..."
         local proj_path=$(unzip_project "$job")
@@ -215,7 +216,8 @@ setup_codespaces() {
 # Args: project path 
 # Returns: 0 on success, 1 on failure
 unzip_project() {
-    log_info "Starting project unzip..."
+    # Output capture also captures logging
+    # log_info "Starting project unzip..."
     
     if [[ "$DRY_RUN" == true ]]; then
         log_info "[DRY RUN] Would execute step two — skipping."
@@ -232,15 +234,17 @@ unzip_project() {
     fi
 
     if ! unzip -d "$proj_dir" "$zipped_project"; then
-        log_error "Attempt to unzip ${zipped_project} was unsuccessful. Deleting ${zipped_project}..."
+        # Output capture also captures logging
+        # log_error "Attempt to unzip ${zipped_project} was unsuccessful. Deleting ${zipped_project}..."
         return 1
     else
-        log_success "Project \"${stripped_proj_name}\" was successfully unzipped. Deleting ${zipped_project}..."
+        # Output capture also captures logging
+        # log_success "Project \"${stripped_proj_name}\" was successfully unzipped. Deleting ${zipped_project}..."
         rm -rf "$zipped_project"
         echo "$proj_dir"
     fi
-
-    log_success "Project unzip complete!"
+    # Output capture also captures logging
+    # log_success "Project unzip complete!"
 }
 
 # configure_nginx — invoke the Python processor component
