@@ -33,27 +33,7 @@ def load_routes() -> dict[str, Any]:
     except json.JSONDecodeError:
         return {}
 
-def unique_url(urlname: str) -> str:
-    # determines if the url is unique, alters it if not, and returns it
-    routes = load_routes()
-
-    # best case, url is already unique
-    if urlname not in routes:
-        return urlname
-    
-    # else, the name must already exist as a key
-    # append a -1 to the end, and check again
-    # if there is a -1 already, increment and try again
-    # reasonably fail safe, but you could probably 
-    # maliciously name a file and get this to break
-    i = 1
-    while True:
-        newurl = f"{urlname}-{i}"
-        if newurl not in routes:
-            return newurl
-        i += 1
-
-def add_route(urlname: str, container_name: str, port: int):
+def add_route(urlname: str):
     # creates a .conf file with the route block
     # location /dev/urlname/ {
     #     proxy_pass http://container_name:port;
@@ -69,7 +49,7 @@ def add_route(urlname: str, container_name: str, port: int):
     # contents of .conf file
     conf = f"""
 location /dev/{urlname}/ {{
-    proxy_pass http://{container_name}:{port}/;
+    proxy_pass http://{urlname}:3000/;
     proxy_set_header Host $host;
 }}
 """
@@ -78,7 +58,7 @@ location /dev/{urlname}/ {{
     with open(path, "w") as f:
         f.write(conf.strip() + "\n")
 
-def update_json(urlname: str, container_name: str, port: int):
+def update_json(urlname: str):
     # updates the json with container information
     
     # get the container data
@@ -90,8 +70,6 @@ def update_json(urlname: str, container_name: str, port: int):
 
     # add the new object
     routes[urlname] = {
-        "container": container_name, 
-        "port": port, 
         "created": now, 
         "last_access": last_access 
     }
@@ -131,13 +109,9 @@ def reload_nginx():
 
 def main():
     urlname = sys.argv[1]
-    container = sys.argv[2]
-    port = int(sys.argv[3])
 
-    urlname = unique_url(urlname)
-
-    add_route(urlname, container, port)
-    update_json(urlname, container, port)
+    add_route(urlname)
+    update_json(urlname)
     reload_nginx()
 
 if __name__ == "__main__":
