@@ -18,9 +18,11 @@
 
 import os
 import json
+import subprocess
 from typing import Any
 
 JSON_FILE = "../data/routes.json"
+NGINX_DIR = "../nginx/conf/"
 
 def load_routes() -> dict[str, Any]:
     if not os.path.exists(JSON_FILE):
@@ -58,7 +60,28 @@ def add_route(urlname: str, container_name: str, port: int):
 
 def update_json(urlname: str, container_name: str, port: int):
     # updates the json with container information
-    pass
+    # location /dev/urlname/ {
+    #     proxy_pass http://container_name:port;
+    #     proxy_set_header Host $host;
+    # }
+
+    # create a filename for the .conf file (just use the urlname, it is unique now)
+    filename = urlname
+
+    # store path to nginx files
+    path = os.path.join(NGINX_DIR, filename)
+    
+    # contents of .conf file
+    conf = f"""
+location /dev/{urlname}/ {{
+    proxy_pass http://{container}:{port}/;
+    proxy_set_header Host $host;
+}}
+"""
+
+    # write the file
+    with open(path, "w") as f:
+        f.write(conf.strip() + "\n")
 
 def remove_route(urlname: str):
     # remove the container from the .json, and its corresponding .conf
@@ -66,7 +89,7 @@ def remove_route(urlname: str):
 
 def reload_nginx():
     # reload the nginx container
-    pass
+    subprocess.run(["nginx", "-s", "reload"])
 
 def main():
     urlname = sys.argv[1]
