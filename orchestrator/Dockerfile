@@ -1,5 +1,6 @@
 FROM alpine:latest
-RUN apk add --no-cache bash
+RUN apk add --no-cache bash python3 unzip py3-pip && pip3 install docker 
 COPY orchestrator.sh /usr/local/bin/orchestrator.sh
-RUN chmod +x /usr/local/bin/sidecar.sh
+RUN chmod +x /usr/local/bin/orchestrator.sh
+WORKDIR /usr/local/bin/
 ENTRYPOINT ["/usr/local/bin/orchestrator.sh"]
