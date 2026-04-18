@@ -19,6 +19,7 @@
 import os
 import json
 import subprocess
+import sys
 from typing import Any
 from datetime import datetime, timezone
 
@@ -100,7 +101,7 @@ def update_json(urlname: str, container_name: str, port: int):
 
     # write to the file itself
     with open(JSON_FILE, "w") as f:
-        json.dump(data, f, indent=2)
+        json.dump(routes, f, indent=2)
 
 def remove_route(urlname: str):
     # remove the container from the .json, and its corresponding .conf
@@ -109,11 +110,10 @@ def remove_route(urlname: str):
     routes = load_routes()
 
     # remove this container
-    if urlname in routes:
-        del routes[urlname]
+    routes.pop(urlname, None)
     
     # rewrite file
-    with open(routes, "w") as f:
+    with open(JSON_FILE, "w") as f:
         json.dump(routes, f, indent=2)
     
     # now search for and delete .conf file
@@ -125,14 +125,17 @@ def remove_route(urlname: str):
 
 def reload_nginx():
     # reload the nginx container
-    subprocess.run(["nginx", "-s", "reload"])
+    subprocess.run([
+        "docker", "exec", "webserver",
+        "nginx", "-s", "reload"
+    ])
 
 
 
 def main():
     urlname = sys.argv[1]
     container = sys.argv[2]
-    port = sys.argv[3]
+    port = int(sys.argv[3])
 
     urlname = unique_url(urlname)
 
