@@ -25,3 +25,10 @@ services:
       - ./certbot/conf/:/etc/letsencrypt/:rw
     depends_on:
       - webserver
+  orchestrator:
+    build: ./orchestrator
+    volumes:
+      - ./scripts:./scripts
+      - ./projects:./projects
+      - ./uploads:./uploads
+      
