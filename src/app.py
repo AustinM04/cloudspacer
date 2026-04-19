@@ -1,5 +1,6 @@
 import os
 import json
+import time
 from flask import Flask, request, redirect, url_for, render_template
 from werkzeug.utils import secure_filename
 import logging
@@ -62,6 +63,7 @@ def api_status(name):
         routes = {}
 
     if name in routes:
+        time.sleep(5)
         return {'status': 'running', 'url': f'/dev/{name}/'}
     return {'status': 'pending'}
 
