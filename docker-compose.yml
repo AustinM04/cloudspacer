@@ -7,6 +7,7 @@ services:
     volumes:
       - ./uploads:/app/uploads
       - ./projects:/app/projects
+      - ./data:/app/data
     ports:
       - "5000:5000"
     networks:
@@ -38,6 +39,8 @@ services:
   orchestrator:
     container_name: orchestrator
     build: ./orchestrator
+    environment:
+      - HOST_PROJECTS_DIR=${PWD}/projects
     volumes:
       - ./scripts:/usr/local/bin/scripts
       - ./projects:/usr/local/bin/projects

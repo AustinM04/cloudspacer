@@ -205,7 +205,8 @@ setup_codespaces() {
     for job in "${pending_jobs[@]}"; do
         log_info "Setting up codespace for ${job}..."
         local proj_path=$(unzip_project "$job")
-        local container_name=$(python3 "$codespaces_script" "$proj_path")
+        local proj_name=$(basename "$proj_path")
+        local container_name=$(python3 "$codespaces_script" "$proj_path" "$proj_name")
         configure_nginx "$container_name"
     done
 
@@ -240,6 +241,7 @@ unzip_project() {
     else
         # Output capture also captures logging
         # log_success "Project \"${stripped_proj_name}\" was successfully unzipped. Deleting ${zipped_project}..."
+        chmod -R 777 "$proj_dir"
         rm -rf "$zipped_project"
         echo "$proj_dir"
     fi

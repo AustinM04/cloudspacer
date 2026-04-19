@@ -1,5 +1,6 @@
 import os
-from flask import Flask, flash, request, redirect, url_for
+import json
+from flask import Flask, request, redirect, url_for
 from werkzeug.utils import secure_filename
 import logging
 
@@ -7,6 +8,7 @@ import logging
 # where project folders will be stored
 UPLOAD_FOLDER = './uploads/'
 PROJECTS_FOLDER = './projects/'
+ROUTES_FILE = '/app/data/routes.json'
 ALLOWED_EXTENSIONS = {'zip'}
 
 app = Flask(__name__)
@@ -51,23 +53,22 @@ def upload():
 
         # make sure file is safe and save
         filename = secure_filename(file.filename)
+        codespace_name = filename.rsplit('.', 1)[0]
         file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-        
-        # reload page with success message
-        return redirect(url_for("upload", status="success"))
-    
+
+        # redirect to polling status page
+        return redirect(url_for("codespace_status", name=codespace_name))
+
     # capture message if exists
     status = request.args.get("status", "")
 
     # decode message
     message = ""
-    if status == "success":
-        message = "Upload successful"
-    elif status == "empty":
+    if status == "empty":
         message = "No file selected"
     elif status == "wrong_file":
         message = "Only .zip allowed"
-        
+
     return f'''
     <!doctype html>
     <title>Upload new File</title>
@@ -78,6 +79,39 @@ def upload():
       <input type=submit value=Upload>
     </form>
     '''
+
+@app.route('/status/<name>')
+def codespace_status(name):
+    return f'''
+    <!doctype html>
+    <title>Setting up your codespace</title>
+    <h1>Setting up your codespace...</h1>
+    <p>This usually takes about 30 seconds.</p>
+    <p id="msg">Waiting for container to start...</p>
+    <script>
+        const poll = setInterval(async () => {{
+            const res = await fetch('/api/status/{name}');
+            const data = await res.json();
+            if (data.status === 'running') {{
+                clearInterval(poll);
+                document.getElementById('msg').textContent = 'Ready! Redirecting...';
+                window.location.href = data.url;
+            }}
+        }}, 2000);
+    </script>
+    '''
+
+@app.route('/api/status/<name>')
+def api_status(name):
+    try:
+        with open(ROUTES_FILE, 'r') as f:
+            routes = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        routes = {}
+
+    if name in routes:
+        return {'status': 'running', 'url': f'/dev/{name}/'}
+    return {'status': 'pending'}
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
