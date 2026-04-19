@@ -21,7 +21,7 @@ from typing import Any
 from datetime import datetime, timezone
 
 JSON_FILE = "../data/routes.json"
-NGINX_DIR = "../nginx/conf"
+NGINX_DIR = "../nginx/conf/codespaces"
 
 def load_routes() -> dict[str, Any]:
     if not os.path.exists(JSON_FILE):
@@ -51,6 +51,9 @@ def add_route(urlname: str):
 location /dev/{urlname}/ {{
     proxy_pass http://{urlname}:3000/;
     proxy_set_header Host $host;
+    proxy_http_version 1.1;                                                                                                                                                                                             
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";   
 }}
 """
 
