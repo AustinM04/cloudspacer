@@ -1,3 +1,4 @@
+import os
 import sys
 import docker
 import logging
@@ -10,11 +11,12 @@ client = docker.from_env()
 
 # Create codespace with a given project path
 def create_codespace(project_path: str) -> Container:
+    abs_path = os.path.abspath(project_path)
     return client.containers.run(
         'ghcr.io/eclipse-theia/theia-ide/theia-ide:1.70.200',
         detach=True,
         network='theia-ide',
-        volumes=[f'{project_path}:/home/project']
+        volumes=[f'{abs_path}:/home/project']
     )
 
 """ 
