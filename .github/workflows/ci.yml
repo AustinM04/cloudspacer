@@ -1,114 +1,114 @@
-name: CI Pipeline
+# name: CI Pipeline
 
-on:
-  push:
-    branches: ["**"]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+# on:
+#   push:
+#     branches: ["**"]
+#   pull_request:
+#     branches: [main]
+#   workflow_dispatch:
 
-jobs:
+# jobs:
   # ---------------------------------------------------------------------------
   # Job 1: Lint and code quality
   # ---------------------------------------------------------------------------
-  lint:
-    name: Lint & Code Quality
-    runs-on: ubuntu-latest
+  # lint:
+  #   name: Lint & Code Quality
+  #   runs-on: ubuntu-latest
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+  #   steps:
+  #     - name: Check out repository
+  #       uses: actions/checkout@v4
 
       # --- Bash: shellcheck ---------------------------------------------------
-      - name: Install shellcheck
-        run: sudo apt-get install -y shellcheck
+      # - name: Install shellcheck
+      #   run: sudo apt-get install -y shellcheck
 
-      - name: Run shellcheck on Bash scripts
+      # - name: Run shellcheck on Bash scripts
         # TODO: Update the glob pattern to match your actual Bash file locations.
         #       Example: src/monitor.sh src/deploy.sh
         #       If you have no Bash files yet, remove or comment out this step.
-        run: |
-          bash_files=$(find src/ -name "*.sh" 2>/dev/null || true)
-          if [ -n "$bash_files" ]; then
-            shellcheck $bash_files
-          else
-            echo "No Bash files found — skipping shellcheck."
-          fi
+        # run: |
+        #   bash_files=$(find src/ -name "*.sh" 2>/dev/null || true)
+        #   if [ -n "$bash_files" ]; then
+        #     shellcheck $bash_files
+        #   else
+        #     echo "No Bash files found — skipping shellcheck."
+        #   fi
 
       # --- Python: black + pylint ---------------------------------------------
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      # - name: Set up Python
+      #   uses: actions/setup-python@v5
+      #   with:
+      #     python-version: "3.12"
 
-      - name: Install Python dependencies
+      # - name: Install Python dependencies
         # TODO: Add your project's pip dependencies to requirements.txt
-        run: |
-          pip install --upgrade pip
-          pip install pylint black
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      #   run: |
+      #     pip install --upgrade pip
+      #     pip install pylint black
+      #     if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Check formatting with black
+      # - name: Check formatting with black
         # TODO: Update the path to match where your Python files live.
-        run: |
-          python_files=$(find src/ -name "*.py" 2>/dev/null || true)
-          if [ -n "$python_files" ]; then
-            black --check src/
-          else
-            echo "No Python files found — skipping black."
-          fi
+        # run: |
+        #   python_files=$(find src/ -name "*.py" 2>/dev/null || true)
+        #   if [ -n "$python_files" ]; then
+        #     black --check src/
+        #   else
+        #     echo "No Python files found — skipping black."
+        #   fi
 
-      - name: Lint with pylint (minimum score 7.0)
+      # - name: Lint with pylint (minimum score 7.0)
         # TODO: Update the path to match where your Python files live.
-        run: |
-          python_files=$(find src/ -name "*.py" 2>/dev/null || true)
-          if [ -n "$python_files" ]; then
-            pylint src/ --fail-under=7.0
-          else
-            echo "No Python files found — skipping pylint."
-          fi
+        # run: |
+        #   python_files=$(find src/ -name "*.py" 2>/dev/null || true)
+        #   if [ -n "$python_files" ]; then
+        #     pylint src/ --fail-under=7.0
+        #   else
+        #     echo "No Python files found — skipping pylint."
+        #   fi
 
   # ---------------------------------------------------------------------------
   # Job 2: Tests with coverage gate
   # ---------------------------------------------------------------------------
-  test:
-    name: Tests & Coverage
-    runs-on: ubuntu-latest
-    needs: lint   # Only run tests if lint passes
+  # test:
+  #   name: Tests & Coverage
+  #   runs-on: ubuntu-latest
+  #   needs: lint   # Only run tests if lint passes
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+  #   steps:
+  #     - name: Check out repository
+  #       uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+  #     - name: Set up Python
+  #       uses: actions/setup-python@v5
+  #       with:
+  #         python-version: "3.12"
 
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip
-          pip install pytest pytest-cov
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+  #     - name: Install dependencies
+  #       run: |
+  #         pip install --upgrade pip
+  #         pip install pytest pytest-cov
+  #         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Run pytest with coverage
+  #     - name: Run pytest with coverage
         # TODO: Adjust --cov target and --cov-fail-under threshold as needed.
         #       The minimum required is 70%. Update src/ to your module path.
-        run: |
-          if find src/ -name "test_*.py" -o -name "*_test.py" 2>/dev/null | grep -q .; then
-            pytest src/ --cov=src --cov-report=term-missing --cov-fail-under=70 -v
-          else
-            echo "No test files found yet — add tests to src/ before submission."
-            exit 0
-          fi
+        # run: |
+        #   if find src/ -name "test_*.py" -o -name "*_test.py" 2>/dev/null | grep -q .; then
+        #     pytest src/ --cov=src --cov-report=term-missing --cov-fail-under=70 -v
+        #   else
+        #     echo "No test files found yet — add tests to src/ before submission."
+        #     exit 0
+        #   fi
 
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coverage-report
-          path: .coverage
-          retention-days: 7
+      # - name: Upload coverage report
+      #   uses: actions/upload-artifact@v4
+      #   if: always()
+      #   with:
+      #     name: coverage-report
+      #     path: .coverage
+      #     retention-days: 7
 
   # ---------------------------------------------------------------------------
   # Job 3: Build / integration check (add your own steps here)

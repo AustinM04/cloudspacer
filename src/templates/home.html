@@ -1,0 +1,95 @@
+<!--
+  home.html
+  NOTE: The HTML structure and CSS styling in this file were generated with
+  the assistance of Claude (Anthropic AI). The usage of AI is limited to html
+  and js as part of optional requirements for this assignment purely for styling 
+  and overall UI and UX only.
+-->
+{% extends "base.html" %}
+
+{% block title %}CloudSpacer — Cloud IDE{% endblock %}
+
+{% block head %}
+<style>
+  .hero {
+    text-align: center;
+    max-width: 560px;
+  }
+  .hero h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+  .hero h1 span { color: #7c6af7; }
+  .hero p {
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+  }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+    text-align: left;
+  }
+  .feature {
+    background: #1a1d27;
+    border: 1px solid #2d3148;
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+  .feature-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .feature h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 0.3rem;
+  }
+  .feature p {
+    font-size: 0.8rem;
+    color: #64748b;
+    line-height: 1.5;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 640px; width: 100%; text-align: center;">
+  <div class="hero">
+    <h1>Your code, <span>anywhere.</span></h1>
+    <p>Upload a project zip and get a fully configured browser-based IDE in seconds. No setup. No installs.</p>
+    <div class="hero-actions">
+      <a href="/upload" class="btn btn-primary">Create a Codespace</a>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">&#x26A1;</div>
+      <h3>Instant Setup</h3>
+      <p>Your environment is ready in under a minute.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">&#x1F4E6;</div>
+      <h3>Zip Upload</h3>
+      <p>Just zip your project and upload. We handle the rest.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">&#x1F310;</div>
+      <h3>Browser IDE</h3>
+      <p>Full Theia IDE accessible from any browser, no installs needed.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

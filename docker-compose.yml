@@ -1,26 +1,61 @@
 services:
   web-app:
+    container_name: web-app
     build:
       context: .
       dockerfile: Dockerfile
     volumes:
       - ./uploads:/app/uploads
+      - ./projects:/app/projects
+      - ./data:/app/data
     ports:
       - "5000:5000"
+    networks:
+      - frontend
   webserver:
+    container_name: webserver
     image: nginx:latest
     ports:
       - 80:80
       - 443:443
     restart: always
     volumes:
-      - ./nginx/conf/:/etc/nginx/conf.d/:ro
+      - ./nginx/conf/:/etc/nginx/conf.d/
       - ./certbot/www/:/var/www/certbot/:ro
       - ./certbot/conf/:/etc/letsencrypt/:ro
+    networks:
+      - theia-ide
+      - frontend
   certbot:
+    container_name: certbot
     image: certbot/certbot:latest
     volumes:
       - ./certbot/www/:/var/www/certbot/:rw
       - ./certbot/conf/:/etc/letsencrypt/:rw
     depends_on:
       - webserver
+    networks:
+      - frontend
+  orchestrator:
+    container_name: orchestrator
+    build: ./orchestrator
+    environment:
+      - HOST_PROJECTS_DIR=${PWD}/projects
+    volumes:
+      - ./scripts:/usr/local/bin/scripts
+      - ./projects:/usr/local/bin/projects
+      - ./uploads:/usr/local/bin/uploads
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/usr/local/bin/data
+      - ./nginx/conf:/usr/local/bin/nginx/conf
+    networks:
+      - theia-ide
+networks:
+  theia-ide:
+    name: theia-ide
+    driver: bridge 
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+  frontend:
+    name: frontend
+    driver: bridge

@@ -1,80 +1,71 @@
 import os
-from flask import Flask, flash, request, redirect, url_for
+import json
+import time
+from flask import Flask, request, redirect, url_for, render_template
 from werkzeug.utils import secure_filename
-
+import logging
 
 
 # where project folders will be stored
 UPLOAD_FOLDER = './uploads/'
+PROJECTS_FOLDER = './projects/'
+ROUTES_FILE = '/app/data/routes.json'
 ALLOWED_EXTENSIONS = {'zip'}
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['PROJECTS_FOLDER'] = PROJECTS_FOLDER
 
+logger = logging.getLogger(__name__)
 # make sure folder exists
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# methods
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-# endpoints
 @app.route('/')
 def home():
-    return '''
-    <h1>Home</h1>
-    <a href="/upload">
-        <button>Go to upload</button>
-    </a>
-    '''
+    return render_template('home.html')
 
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():
     if request.method == 'POST':
-        # check if the post request has the file part
         if 'file' not in request.files:
-            return redirect(url_for("upload", status="empty"))
+            return render_template('upload.html', error='No file selected.')
 
         file = request.files['file']
 
-        # if no file selected
-        if file.filename == "":
-            return redirect(url_for("upload", status="empty"))
+        if file.filename == '':
+            return render_template('upload.html', error='No file selected.')
 
-        # if not .zip
         if not allowed_file(file.filename):
-            return redirect(url_for("upload", status="wrong_file"))
+            return render_template('upload.html', error='Only .zip files are allowed.')
 
-        # make sure file is safe and save
         filename = secure_filename(file.filename)
+        codespace_name = filename.rsplit('.', 1)[0]
         file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-        
-        # reload page with success message
-        return redirect(url_for("upload", status="success"))
-    
-    # capture message if exists
-    status = request.args.get("status", "")
 
-    # decode message
-    message = ""
-    if status == "success":
-        message = "Upload successful"
-    elif status == "empty":
-        message = "No file selected"
-    elif status == "wrong_file":
-        message = "Only .zip allowed"
-        
-    return f'''
-    <!doctype html>
-    <title>Upload new File</title>
-    <h1>Upload new File</h1>
-    <h4>{message}</h4>
-    <form method=post enctype=multipart/form-data>
-      <input type=file name=file>
-      <input type=submit value=Upload>
-    </form>
-    '''
+        return redirect(url_for('codespace_status', name=codespace_name))
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    return render_template('upload.html')
+
+@app.route('/status/<name>')
+def codespace_status(name):
+    return render_template('status.html', name=name)
+
+@app.route('/api/status/<name>')
+def api_status(name):
+    try:
+        with open(ROUTES_FILE, 'r') as f:
+            routes = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        routes = {}
+
+    if name in routes:
+        time.sleep(5)
+        return {'status': 'running', 'url': f'/dev/{name}/'}
+    return {'status': 'pending'}
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
