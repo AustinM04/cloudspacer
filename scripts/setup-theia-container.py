@@ -11,7 +11,7 @@ client = docker.from_env()
 # Create codespace with a given project path
 def create_codespace(project_path: str) -> Container:
     return client.containers.run(
-        'theia-ide/theia-ide:1.70.200',
+        'theiaide/theia:latest',
         detach=True,
         network='theia-ide',
         volumes=[f'{project_path}:/home/project']
