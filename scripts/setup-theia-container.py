@@ -14,7 +14,7 @@ def create_codespace(project_path: str) -> Container:
         'theia-ide/theia-ide:1.70.200',
         detach=True,
         network='theia-ide',
-        volumes=[f'{project_path}:.']
+        volumes=[f'{project_path}:/home/project']
     )
 
 """ 
