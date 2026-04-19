@@ -1,5 +1,6 @@
 services:
   web-app:
+    container_name: web-app
     build:
       context: .
       dockerfile: Dockerfile
@@ -11,6 +12,7 @@ services:
     networks:
       - frontend
   webserver:
+    container_name: webserver
     image: nginx:latest
     ports:
       - 80:80
@@ -24,6 +26,7 @@ services:
       - theia-ide
       - frontend
   certbot:
+    container_name: certbot
     image: certbot/certbot:latest
     volumes:
       - ./certbot/www/:/var/www/certbot/:rw
@@ -33,6 +36,7 @@ services:
     networks:
       - frontend
   orchestrator:
+    container_name: orchestrator
     build: ./orchestrator
     volumes:
       - ./scripts:/usr/local/bin/scripts
