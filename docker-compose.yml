@@ -8,6 +8,7 @@ services:
       - ./projects:/app/projects
     ports:
       - "5000:5000"
+    # Add network block to communicate with theia-ides, but that should not be needed and is a security risk
   webserver:
     image: nginx:latest
     ports:
@@ -15,9 +16,11 @@ services:
       - 443:443
     restart: always
     volumes:
-      - ./nginx/conf/:/etc/nginx/conf.d/:ro
+      - ./nginx/conf/:/etc/nginx/conf.d/
       - ./certbot/www/:/var/www/certbot/:ro
       - ./certbot/conf/:/etc/letsencrypt/:ro
+    networks:
+      - theia-ide
   certbot:
     image: certbot/certbot:latest
     volumes:
@@ -25,3 +28,22 @@ services:
       - ./certbot/conf/:/etc/letsencrypt/:rw
     depends_on:
       - webserver
+    networks:
+      - theia-ide
+  orchestrator:
+    build: ./orchestrator
+    volumes:
+      - ./scripts:/usr/local/bin/scripts
+      - ./projects:/usr/local/bin/projects
+      - ./uploads:/usr/local/bin/uploads
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/usr/local/bin/data
+      - ./nginx/conf:/usr/local/bin/nginx/conf
+    networks:
+      - theia-ide
+networks:
+  theia-ide:
+    name: theia-ide
+    driver: bridge 
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"

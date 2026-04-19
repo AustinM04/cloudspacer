@@ -3,9 +3,15 @@
 # orchestrator.sh - Main Bash orchestration script
 # CS 3030 - Project 7: Final Capstone
 #
-# TODO: Replace this header with a description of what YOUR tool does.
+# This orchestrator will run as a sidecar orchestrator job and will run in a
+# polling loop to check for new jobs (uploaded zip files). When a zip file is 
+# found, the setup-theia-container.py script will be ran and create a new docker
+# container. Once the docker container is created, the nginx_orchestrator.py 
+# is called to edit the nginx config to include the new containers. The polling
+# loop is cheap since it is only doing ls and wc -l.
 #
 # Usage:
+#   SCRIPT IS MEANT TO BE RAN AS A SIDECART IN THE DOCKER COMPOSE TO POLL
 #   ./orchestrator.sh [--config <file>] [--dry-run] [--verbose]
 #
 # Exit Codes:
@@ -15,7 +21,8 @@
 #   3 - Dependency error
 ################################################################################
 
-set -euo pipefail
+# Disable pipefail to let polling loop continue through failures
+#set -euo pipefail
 
 # ------------------------------------------------------------------------------
 # Global constants — update paths to match your project layout
@@ -25,6 +32,9 @@ readonly SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 readonly LOG_DIR="${SCRIPT_DIR}/../logs"
 readonly LOG_FILE="${LOG_DIR}/${SCRIPT_NAME%.sh}.log"
 readonly DEFAULT_CONFIG="${SCRIPT_DIR}/../config.yaml"
+readonly JOBS_DIR="./uploads"
+readonly PROJECTS_DIR="./projects"
+readonly SCRIPTS_DIR="./scripts"
 
 # Color codes
 readonly RED='\033[0;31m'
@@ -141,14 +151,12 @@ load_config() {
 # Core logic — replace these stubs with your actual tool's functionality
 # ------------------------------------------------------------------------------
 
-# run_step_one — TODO: replace with your first major operation
+# poll_for_jobs — Polling loop to find pending jobs (uploaded zips)
 # Args: none
 # Returns: 0 on success, 1 on failure
-run_step_one() {
-    log_info "Starting step one..."
+poll_for_jobs() {
+    log_info "Starting to poll for jobs..."
 
-    # TODO: Implement your first major operation here.
-    #
     # Tips:
     #   - Use 'local' for all variables inside functions
     #   - Return 1 (don't exit) on non-fatal errors so the caller can decide
@@ -166,33 +174,88 @@ run_step_one() {
         return 0
     fi
 
-    # YOUR CODE HERE
+    # Polling loop to check if an nginx config needs to be changed
+    while :;
+    do
+        # Check for pending jobs
+        local pending_jobs=$(ls "$JOBS_DIR" | wc -l)
+        if [[ "$pending_jobs" -gt 0 ]]; then
+            # If pending jobs are found, setup workspaces
+            log_info "${pending_jobs} Pending jobs were found... "
+            setup_codespaces
+        fi
+        sleep 2
 
-    log_success "Step one complete."
+    done
+    log_warn "Polling exited..."
 }
 
-# run_step_two — TODO: replace with your second major operation
+# setup_codespaces
 # Args: none
 # Returns: 0 on success, 1 on failure
-run_step_two() {
-    log_info "Starting step two..."
+setup_codespaces() {
+    log_info "Starting codespace setup..."
+    local codespaces_script="${SCRIPTS_DIR}/setup-theia-container.py"
+    if [[ "$DRY_RUN" == true ]]; then
+        log_info "[DRY RUN] Would execute step two — skipping."
+        return 0
+    fi
+    local pending_jobs=()
+    readarray -d '' -t pending_jobs < <(find  "$JOBS_DIR" -type f -name "*.zip" -print0)
+    for job in "${pending_jobs[@]}"; do
+        log_info "Setting up codespace for ${job}..."
+        local proj_path=$(unzip_project "$job")
+        local container_name=$(python3 "$codespaces_script" "$proj_path")
+        configure_nginx "$container_name"
+    done
 
+    log_success "Step two complete."
+}
+
+# unzip_project
+# Args: project path 
+# Returns: 0 on success, 1 on failure
+unzip_project() {
+    # Output capture also captures logging
+    # log_info "Starting project unzip..."
+    
     if [[ "$DRY_RUN" == true ]]; then
         log_info "[DRY RUN] Would execute step two — skipping."
         return 0
     fi
 
-    # YOUR CODE HERE
+    local zipped_project="$1"
+    local stripped_zip="${zipped_project##*/}"
+    local stripped_proj_name="${stripped_zip%.*}"
+    local proj_dir="${PROJECTS_DIR}/${stripped_proj_name}"
+    if [[ ! -f "$zipped_project" ]]; then
+        log_error "\"${zipped_project}\" could not be found! "
+        return 1
+    fi
 
-    log_success "Step two complete."
+    if ! unzip -qq -d "$proj_dir" "$zipped_project"; then
+        # Output capture also captures logging
+        # log_error "Attempt to unzip ${zipped_project} was unsuccessful. Deleting ${zipped_project}..."
+        return 1
+    else
+        # Output capture also captures logging
+        # log_success "Project \"${stripped_proj_name}\" was successfully unzipped. Deleting ${zipped_project}..."
+        rm -rf "$zipped_project"
+        echo "$proj_dir"
+    fi
+    # Output capture also captures logging
+    # log_success "Project unzip complete!"
 }
 
-# call_python — invoke the Python processor component
-# Args: $1 = path to Python script, remaining args passed through
+# configure_nginx — invoke the Python processor component
+#                   and call nginx_orchestrator script.
+# Args:
+#   $1 = urlname
+#   $2 = container
+#   $3 = port
 # Returns: Python script's exit code
-call_python() {
-    local python_script="$1"
-    shift
+configure_nginx() {
+    local python_script="${SCRIPTS_DIR}/nginx_orchestrator.py"
     local python_args=("$@")
 
     if [[ ! -f "$python_script" ]]; then
@@ -200,9 +263,14 @@ call_python() {
         return 1
     fi
 
-    log_info "Calling Python processor: $python_script ${python_args[*]:-}"
+    log_info "Calling nginx orchestrator: $python_script ${python_args[*]:-}"
 
-    # TODO: Adjust the python_script path and arguments to match your project.
+    # Expects these arguments
+    #   urlname = sys.argv[1]
+    #   container = sys.argv[2]
+    #   port = int(sys.argv[3])
+     
+    # For now, only sending in container name
     python3 "$python_script" "${python_args[@]}"
 }
 
@@ -268,17 +336,12 @@ main() {
     log_info "=== ${SCRIPT_NAME} starting ==="
     [[ "$DRY_RUN" == true ]] && log_warn "Dry-run mode enabled — no changes will be made."
 
-    # TODO: Update this list with the tools your script actually needs.
-    check_dependencies python3
+    # TODO: Decide if we need the check deps and load config
+    # check_dependencies python3
 
-    load_config "$CONFIG_FILE"
+    # load_config "$CONFIG_FILE"
 
-    # TODO: Call your functions in the correct order.
-    run_step_one
-    run_step_two
-
-    # TODO: Uncomment and update once your Python processor is ready.
-    # call_python "${SCRIPT_DIR}/processor.py" --input "$INPUT_PATH"
+    poll_for_jobs
 
     log_success "=== ${SCRIPT_NAME} finished successfully ==="
 }
