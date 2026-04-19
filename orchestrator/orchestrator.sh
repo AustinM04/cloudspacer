@@ -233,7 +233,7 @@ unzip_project() {
         return 1
     fi
 
-    if ! unzip -qq -d "$proj_dir" "$zipped_project"; then
+    if ! unzip -o -qq -d "$proj_dir" "$zipped_project"; then
         # Output capture also captures logging
         # log_error "Attempt to unzip ${zipped_project} was unsuccessful. Deleting ${zipped_project}..."
         return 1
