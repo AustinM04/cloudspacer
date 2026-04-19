@@ -20,8 +20,9 @@ import sys
 from typing import Any
 from datetime import datetime, timezone
 
-JSON_FILE = "../data/routes.json"
-NGINX_DIR = "../nginx/conf/codespaces"
+BASE_DIR = os.path.dirname(__file__)                                                                                                                                                                                
+NGINX_DIR = os.path.join(BASE_DIR, "../nginx/conf/codespaces")                                                                                                                                                      
+JSON_FILE = os.path.join(BASE_DIR, "../data/routes.json")
 
 def load_routes() -> dict[str, Any]:
     if not os.path.exists(JSON_FILE):
