@@ -1,0 +1,115 @@
+<!--
+  upload.html
+  NOTE: The HTML structure and CSS styling in this file were generated with
+  the assistance of Claude (Anthropic AI). The usage of AI is limited to html
+  and js as part of optional requirements for this assignment purely for styling 
+  and overall UI and UX only.
+-->
+{% extends "base.html" %}
+
+{% block title %}Upload — CloudSpacer{% endblock %}
+
+{% block head %}
+<style>
+  .drop-zone {
+    border: 2px dashed #2d3148;
+    border-radius: 10px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .drop-zone:hover,
+  .drop-zone.dragover {
+    border-color: #7c6af7;
+    background: rgba(124, 106, 247, 0.05);
+  }
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .drop-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .drop-zone p {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+  .drop-zone .drop-label {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .drop-zone .file-name {
+    margin-top: 0.75rem;
+    color: #7c6af7;
+    font-size: 0.875rem;
+    font-weight: 500;
+    min-height: 1.2em;
+  }
+  .submit-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>New Codespace</h1>
+  <p class="subtitle">Upload a .zip of your project to launch a browser IDE.</p>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" id="upload-form">
+    <div class="drop-zone" id="drop-zone">
+      <input type="file" name="file" id="file-input" accept=".zip">
+      <div class="drop-icon">&#x1F4C2;</div>
+      <div class="drop-label">Drop your .zip here or click to browse</div>
+      <p>Only .zip files are supported</p>
+      <div class="file-name" id="file-name"></div>
+    </div>
+    <div class="submit-row">
+      <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+        Launch Codespace
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const input = document.getElementById('file-input');
+  const label = document.getElementById('file-name');
+  const btn   = document.getElementById('submit-btn');
+  const zone  = document.getElementById('drop-zone');
+
+  input.addEventListener('change', () => {
+    if (input.files.length > 0) {
+      label.textContent = input.files[0].name;
+      btn.disabled = false;
+    }
+  });
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      input.files = e.dataTransfer.files;
+      label.textContent = e.dataTransfer.files[0].name;
+      btn.disabled = false;
+    }
+  });
+</script>
+{% endblock %}
