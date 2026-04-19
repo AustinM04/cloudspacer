@@ -8,7 +8,8 @@ services:
       - ./projects:/app/projects
     ports:
       - "5000:5000"
-    # Add network block to communicate with theia-ides, but that should not be needed and is a security risk
+    networks:
+      - frontend
   webserver:
     image: nginx:latest
     ports:
@@ -21,6 +22,7 @@ services:
       - ./certbot/conf/:/etc/letsencrypt/:ro
     networks:
       - theia-ide
+      - frontend
   certbot:
     image: certbot/certbot:latest
     volumes:
@@ -29,7 +31,7 @@ services:
     depends_on:
       - webserver
     networks:
-      - theia-ide
+      - frontend
   orchestrator:
     build: ./orchestrator
     volumes:
@@ -47,3 +49,6 @@ networks:
     driver: bridge 
     driver_opts:
       com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+  frontend:
+    name: frontend
+    driver: bridge
