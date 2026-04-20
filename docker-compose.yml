@@ -41,7 +41,7 @@ services:
     container_name: orchestrator
     build: ./orchestrator
     environment:
-      - HOST_PROJECTS_DIR=${COMPOSE_PROJECT_DIR}/projects
+      - HOST_PROJECTS_DIR=/home/austinm04/project7-cooler-devops/projects
       - WEBHOOK_URL="Your webhook url here"
       - AVATAR_URL="https://media.istockphoto.com/id/1409839764/vector/cute-little-robot-smiling-robotics-and-technology-kawaii-robot.jpg?s=612x612&w=0&k=20&c=qV3NO5VjN6UWdqWXDaKoFEAxt2o0ak0_jQRmM_JVGV4="
       - AVATAR_NAME="Cloudspacer Kevin"
