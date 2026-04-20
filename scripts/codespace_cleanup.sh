@@ -21,7 +21,13 @@ loop_logs() {
 }
 
 process_log() {
+    local logfile="$1"
     # get the timestamp from the last line (most recent access)
+    local last_line
+    last_line=$(tail -n 1 "${logfile}")
+
+    [[ -z "$last_line" ]] && return 0
+    local timestamp=$(last_line | grep -o '\[.*\]' | tr -d '[]')
 
     # compare the timestamp harvested to current time (time since access)
 
