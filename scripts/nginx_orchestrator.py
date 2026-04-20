@@ -55,6 +55,7 @@ location /dev/{urlname}/ {{
     proxy_http_version 1.1;                                                                                                                                                                                             
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";   
+    access_log /var/log/nginx/access_logs/{urlname}.log;
 }}
 """
 

@@ -23,6 +23,7 @@ services:
       - ./nginx/conf/:/etc/nginx/conf.d/
       - ./certbot/www/:/var/www/certbot/:ro
       - ./certbot/conf/:/etc/letsencrypt/:ro
+      - ./access_logs/:/var/log/nginx/access_logs/
     networks:
       - theia-ide
       - frontend
