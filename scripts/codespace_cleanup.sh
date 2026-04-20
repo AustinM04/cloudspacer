@@ -13,10 +13,10 @@ readonly SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 readonly ACCESS_LOGS="${SCRIPT_DIR}/../access_logs"
 
 # time (in days)
-CONTAINER_WARN_A=3
-CONTAINER_ARCHIVE=7
-CONTAINER_WARN_B=10
-CONTAINER_DELETE=14
+readonly CONTAINER_WARN_A=3
+readonly CONTAINER_ARCHIVE=7
+readonly CONTAINER_WARN_B=10
+readonly CONTAINER_DELETE=14
 
 loop_logs() {
     # loop through log files and perform actions for each file
@@ -34,7 +34,7 @@ process_log() {
     last_line=$(tail -n 1 "${logfile}")
 
     [[ -z "$last_line" ]] && return 0
-    local timestamp=$(last_line | grep -o '\[.*\]' | tr -d '[]')
+    local timestamp=$(echo "$last_line" | grep -o '\[[^]]*\' | tr -d '[]')
 
     # compare the timestamp harvested to current time (time since access)
     local access_unix=$(date -d "$timestamp" +%s)
@@ -42,6 +42,17 @@ process_log() {
     local age=$(( (now_unix - access_unix) / 86400))
 
     # based on the time since access, perform different actions
+    if (( age >= CONTAINER_DELETE ));  then
+        echo ""
+    elif (( age >= CONTAINER_WARN_B )); then
+        echo ""
+    elif (( age >= CONTAINER_ARCHIVE )); then
+        echo ""
+    elif (( age >= CONTAINER_WARN_A )); then
+        echo ""
+    else 
+        echo ""
+    fi
 }
 
 main() {
