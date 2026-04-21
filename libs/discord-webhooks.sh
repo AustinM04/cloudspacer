@@ -114,7 +114,7 @@ disc_msg() {
     timestamp=$(date '+%Y-%m-%d %H:%M:%S')
     
     # Get color and emoji for this outcome
-    local color emoji output_format title_info
+    local color emoji title_info
     if [[ "$outcome" == "SUCCESS" ]]; then
         color="$COLOR_SUCCESS"
         emoji="$EMOJI_SUCCESS"
@@ -128,50 +128,40 @@ disc_msg() {
     
     # Build discord message title
     local title
-    title="${emoji} [${outcome}] Codespace for ${project} ${operation} ${title_info}"
+    title="${emoji}${EMOJI_TECHNOLOGIST} [${outcome}] Codespace for ${project} ${operation} ${title_info}"
+
+    local payload
+    payload=$(jq -n \
+        --arg title   "$title" \
+        --argjson color "$color" \
+        --arg project  "$project" \
+        --arg operation "$operation" \
+        --arg outcome  "$outcome" \
+        --arg message  "$message" \
+        --arg link     "$link" \
+        --arg footer   "${AVATAR_NAME} • ${timestamp}" \
+        --arg icon     "$AVATAR_URL" \
+        '{embeds: [{
+            title: $title,
+            color: $color,
+            fields: [
+                {name: "Project",   value: $project,   inline: true},
+                {name: "Operation", value: $operation, inline: true},
+                {name: "Outcome",   value: $outcome,   inline: true},
+                {name: "Message",   value: $message,   inline: true},
+                {name: "Link",      value: $link,      inline: true}
+            ],
+            footer: {text: $footer, icon_url: $icon}
+        }]}')
     
     
     status_code=$(curl -H "Content-Type: application/json" \
-         -X POST \
-         -d "{
-            \"embeds\": [{
-                \"title\": \"$title\",
-                \"color\": $color,
-                \"fields\": [
-                    {
-                        \"name\": \"Project\",
-                        \"value\": \"$project\",
-                        \"inline\": true
-                    },
-                    {
-                        \"name\": \"Operation\",
-                        \"value\": \"$operation\",
-                        \"inline\": true
-                    },
-                    {
-                        \"name\": \"Outcome\",
-                        \"value\": \"$outcome\",
-                        \"inline\": true
-                    },
-                    {
-                        \"name\": \"Message\",
-                        \"value\": \"$message\",
-                        \"inline\": true
-                    },
-                    {
-                        \"name\": \"Link\",
-                        \"value\": \"$link\",
-                        \"inline\": true
-                    }
-                ],
-                \"footer\": { \"text\": \"${AVATAR_NAME} • ${timestamp}\", \"icon_url\": \"${AVATAR_URL}\" }
-            }]
-         }" \
+         -X POST -d "$payload" \
          -s -o /dev/null -w "%{http_code}" "$WEBHOOK_URL")
-    if [[ "$status_code" == "400" ]]; then
-        echo "SUCCESS: Discord message sent successfully. Status code: ${status_code}}"
+    if [[ "$status_code" == "204" ]]; then
+        echo "SUCCESS: Discord message sent successfully. Status code: ${status_code}"
     else
-        echo "ERROR: Could not send discord message. Status code: ${status_code}}"
+        echo "ERROR: Could not send discord message. Status code: ${status_code}"
     fi
 }
 
@@ -208,7 +198,17 @@ disc_msg_success() {
 # ==============================================================================
 # Any initialization code that should run when the library is sourced
 # (Keep this minimal)
-#
+
+if ! command -v curl &> /dev/null; then
+    echo "Curl is not installed, this is a main dependancy. Please install curl and try again."
+    exit 1
+fi
+
+if ! command -v jq &> /dev/null; then
+    echo "jq is not installed, this is a main dependancy. Please install jq and try again."
+    exit 1
+fi
+
 #
 # Optional: Announce library is loaded (useful for debugging)
 # echo "[INFO] $LIB_NAME v$LIB_VERSION loaded" >&2
