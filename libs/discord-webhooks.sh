@@ -40,7 +40,7 @@ fi
 if [[ -n "${DISCORD-WEBHOOKS_LOADED:-}" ]]; then
     return 0
 fi
-readonly DISCORD-WEBHOOKS_LOADED=1
+readonly DISCORD_WEBHOOKS_LOADED=1
 
 # Library metadata (optional but recommended)
 readonly LIB_NAME=$(basename "${BASH_SOURCE[0]}")
@@ -139,27 +139,27 @@ disc_msg() {
                 \"color\": $color,
                 \"fields\": [
                     {
-                        \"name\": "Project",
+                        \"name\": \"Project\",
                         \"value\": \"$project\",
                         \"inline\": true
                     },
                     {
-                        \"name\": "Operation",
+                        \"name\": \"Operation\",
                         \"value\": \"$operation\",
                         \"inline\": true
                     },
                     {
-                        \"name\": "Outcome",
+                        \"name\": \"Outcome\",
                         \"value\": \"$outcome\",
                         \"inline\": true
                     },
                     {
-                        \"name\": "Message",
+                        \"name\": \"Message\",
                         \"value\": \"$message\",
                         \"inline\": true
                     },
                     {
-                        \"name\": "Link",
+                        \"name\": \"Link\",
                         \"value\": \"$link\",
                         \"inline\": true
                     }
@@ -182,7 +182,7 @@ disc_msg() {
 # Returns:
 #   None
 disc_msg_failure() {
-    log_message "FAILURE" "$1" "$2" "$3"
+    disc_msg "FAILURE" "$1" "$2" "$3"
 }
 
 # Logs an informational message to standard output
@@ -197,7 +197,7 @@ disc_msg_failure() {
 # Returns:
 #   None
 disc_msg_success() {
-    log_message "SUCCESS" "$1" "$2" "$3" "$4"
+    disc_msg "SUCCESS" "$1" "$2" "$3" "$4"
 }
 
 # ==============================================================================
