@@ -137,20 +137,18 @@ LOG_FILE="${LOG_DIR}/${LOG_NAME}_${LOG_TIMESTAMP}.log"
 log_message() {
     local level="$1"
     local message="$2"
-    
     # Check if the message level meets the minimum LOG_LEVEL threshold
     if ! _should_log "$level"; then
         return 0
     fi
-    
+
     local timestamp
     timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-    
+
     # Write plain text to log file (only if file logging is enabled)
     if [[ "$LOG_TO_FILE" == "true" ]]; then
         echo "[$timestamp] [$level] $message" >> "$LOG_FILE"
     fi
-    
     # Get color and emoji for this level
     local color emoji output_stream
     case "$level" in
@@ -180,7 +178,6 @@ log_message() {
             output_stream="stdout"
             ;;
     esac
-    
     # Build console output with or without colors
     local console_msg
     if [[ "$USE_COLOR" == "true" ]]; then
@@ -188,7 +185,6 @@ log_message() {
     else
         console_msg="${emoji} [${level}] $message"
     fi
-    
     # Output to console (stdout for DEBUG/INFO, stderr for WARNING/ERROR)
     if [[ "$output_stream" == "stderr" ]]; then
         echo -e "$console_msg" >&2
@@ -255,7 +251,6 @@ _should_log() {
     local msg_level="$1"
     local msg_priority="${LOG_LEVELS[$msg_level]:-0}"
     local min_priority="${LOG_LEVELS[$LOG_LEVEL]:-1}"
-    
     [[ $msg_priority -ge $min_priority ]]
 }
 
