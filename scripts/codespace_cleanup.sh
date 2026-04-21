@@ -22,29 +22,18 @@ RELOAD_NGINX=0
 readonly CONTAINER_WARN=3
 readonly CONTAINER_DELETE=14
 
-# create log directory and file
-init_logging() {
-    mkdir -p "$LOG_DIR" || {
-        echo "ERROR: Cannot create log directory: $LOG_DIR" >&2
-        exit 1
-    }
-    touch "$LOG_FILE"
-}
+# logging library
+source "${SCRIPT_DIR}/../libs/logging.sh"
 
-# temp logging
-log_info() {
-    local message="$1"
-    local timestamp
-    timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-    echo "${timestamp} [INFO]  ${SCRIPT_NAME}: ${message}" | tee -a "$LOG_FILE"
-}
 
 loop_logs() {
     # loop through log files and perform actions for each file
     shopt -s nullglob
+    log_info "Beginning codespace cleanup..."
     for file in "${ACCESS_LOGS}"/*.log; do
         process_log "$file"
     done
+    log_info "Codespace cleanup complete!"
 }
 
 process_log() {
@@ -72,8 +61,17 @@ process_log() {
         log_info "Deleting container $name"
 
         # handle container removal
-        docker stop "$name" 2>/dev/null
-        docker rm "$name" 2>/dev/null
+        if docker stop "$name" 2>/dev/null; then
+            log_success "Container $name stopped"
+        else 
+            log_error "Could not stop container $name! Could already be stopped"
+        fi
+
+        if docker rm "$name" 2>/dev/null; then
+            log_success "Container $name removed"
+        else 
+            log_error "Could not remove container $name!"
+        fi
 
         # handle dependency removal
         # remove logfile
