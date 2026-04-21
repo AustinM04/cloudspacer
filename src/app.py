@@ -9,6 +9,7 @@ import logging
 # where project folders will be stored
 UPLOAD_FOLDER = './uploads/'
 PROJECTS_FOLDER = './projects/'
+CONF_PATH = '/app/nginx/conf/codespaces/'
 ROUTES_FILE = '/app/data/routes.json'
 ALLOWED_EXTENSIONS = {'zip'}
 
@@ -56,13 +57,10 @@ def codespace_status(name):
 
 @app.route('/api/status/<name>')
 def api_status(name):
-    try:
-        with open(ROUTES_FILE, 'r') as f:
-            routes = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        routes = {}
+    filename = f"{name}.conf"
+    path = os.path.join(CONF_PATH, filename)
 
-    if name in routes:
+    if os.path.exists(path):
         time.sleep(5)
         return {'status': 'running', 'url': f'/dev/{name}/'}
     return {'status': 'pending'}
