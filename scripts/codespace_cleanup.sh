@@ -81,13 +81,25 @@ process_log() {
 
         # handle dependency removal
         # remove logfile
-        rm -f "${logfile}"
+        if rm -f "${logfile}"; then
+            log_success "$logfile removed"
+        else
+            log_error "Error removing $logfile"
+        fi
 
         # remove .conf file
-        rm -f "${NGINX_DIR}/${name}.conf"
+        if rm -f "${NGINX_DIR}/${name}.conf"; then
+            log_success "${name}.conf removed"
+        else
+            log_error "Error removing ${name}.conf"
+        fi
 
         # remove project data
-        rm -rf "${PROJECTS_DIR}/${name}/"
+        if rm -rf "${PROJECTS_DIR}/${name}/"; then
+            log_success "Project data removed (${PROJECTS_DIR}/${name}/)"
+        else
+            log_error "Error removing project data (${PROJECTS_DIR}/${name}/)"
+        fi
 
         # flag to reload nginx
         RELOAD_NGINX=1
