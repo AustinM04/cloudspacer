@@ -13,9 +13,7 @@ readonly SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 readonly ACCESS_LOGS="${SCRIPT_DIR}/../access_logs"
 
 # time (in days)
-readonly CONTAINER_WARN_A=3
-readonly CONTAINER_ARCHIVE=7
-readonly CONTAINER_WARN_B=10
+readonly CONTAINER_WARN=3
 readonly CONTAINER_DELETE=14
 
 loop_logs() {
@@ -43,15 +41,11 @@ process_log() {
 
     # based on the time since access, perform different actions
     if (( age >= CONTAINER_DELETE ));  then
-        echo ""
-    elif (( age >= CONTAINER_WARN_B )); then
-        echo ""
-    elif (( age >= CONTAINER_ARCHIVE )); then
-        echo ""
-    elif (( age >= CONTAINER_WARN_A )); then
-        echo ""
+        echo "deleting container..."
+    elif (( age >= CONTAINER_WARN )); then
+        echo "unused container. will be deleted soon"
     else 
-        echo ""
+        echo "utilized container. ignore"
     fi
 }
 
