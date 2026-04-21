@@ -219,12 +219,14 @@ fi
 # ==============================================================================
 # 1. Create a test script that sources this library:
 #    #!/bin/bash
-#    source ./logging.sh
-#    log_info "This is an info message"
+#    export WEBHOOK_URL="https://discord.com/api/webhooks/your/url"
+#    source ./discord-webhooks.sh
+#    disc_msg_success "Codespace created" "creation" "my-project" "https://link.to/codespace"
+#    disc_msg_failure "Codespace creation failed" "creation" "my-project"
 #
-# 2. Validate with: shellcheck logging.sh
+# 2. Validate with: shellcheck discord-webhooks.sh
 #
 # 3. To test the direct execution guard:
-#    chmod +x logging.sh
-#    ./logging.sh  # Should show error message
+#    chmod +x discord-webhooks.sh
+#    ./discord-webhooks.sh  # Should show error message
 # ==============================================================================
