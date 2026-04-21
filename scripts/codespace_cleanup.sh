@@ -16,6 +16,8 @@ readonly NGINX_DIR="${SCRIPT_DIR}/../nginx/conf/codespaces"
 readonly PROJECTS_DIR="${SCRIPT_DIR}/../projects"
 readonly ACCESS_LOGS="${SCRIPT_DIR}/../access_logs"
 
+RELOAD_NGINX=0
+
 # time (in days)
 readonly CONTAINER_WARN=3
 readonly CONTAINER_DELETE=14
@@ -70,8 +72,8 @@ process_log() {
         log_info "Deleting container $name"
 
         # handle container removal
-        docker stop "$name"
-        docker rm "$name"
+        docker stop "$name" 2>/dev/null
+        docker rm "$name" 2>/dev/null
 
         # handle dependency removal
         # remove logfile
@@ -83,8 +85,8 @@ process_log() {
         # remove project data
         rm -rf "${PROJECTS_DIR}/${name}/"
 
-        # reload nginx
-        docker exec webserver nginx -s reload
+        # flag to reload nginx
+        RELOAD_NGINX=1
 
     elif (( age >= CONTAINER_WARN )); then
         # TODO: replace with webhooks
@@ -97,6 +99,7 @@ process_log() {
 main() {
     init_logging
     loop_logs
+    [[ "$RELOAD_NGINX" -eq 1 ]] && docker exec webserver nginx -s reload
 }
 
 main "$@"
