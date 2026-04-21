@@ -89,7 +89,7 @@ readonly EMOJI_FAILURE="❌ "
 # the avatar photo. The message is timestamped as well.
 #
 # Usage:
-#   disc_message "SUCCESS" "Your message here" "https://link.to/codespace"
+#   disc_message "SUCCESS" "deletion" "project" "Your message here" "https://link.to/codespace"
 #
 # Arguments:
 #   $1 - The outcome of creating a codespace
@@ -173,7 +173,7 @@ disc_msg() {
 }
 
 # Logs a debug message for detailed troubleshooting
-# Usage: disc_msg_failure "message" "operation"
+# Usage: disc_msg_failure "message" "operation" "project"
 # Arguments:
 #   $1 - The message to be sent
 #   $2 - The operation being preformed 
@@ -186,7 +186,7 @@ disc_msg_failure() {
 }
 
 # Logs an informational message to standard output
-# Usage: log_info "message" "operation" "https://link.to/codespace" 
+# Usage: log_info "message" "operation" "project" "https://link.to/codespace" 
 # Arguments:
 #   $1 - The message to log
 #   $2 - The operation being preformed 
