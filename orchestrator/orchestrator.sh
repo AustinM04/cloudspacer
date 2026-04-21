@@ -140,8 +140,6 @@ setup_codespaces() {
 # Args: project path 
 # Returns: 0 on success, 1 on failure
 unzip_project() {
-    # Output capture also captures logging
-    # log_info "Starting project unzip..."
     
     if [[ "$DRY_RUN" == true ]]; then
         log_info "[DRY RUN] Would execute step two — skipping."
@@ -171,10 +169,7 @@ unzip_project() {
 
 # configure_nginx — invoke the Python processor component
 #                   and call nginx_orchestrator script.
-# Args:
-#   $1 = urlname
-#   $2 = container
-#   $3 = port
+
 # Returns: Python script's exit code
 configure_nginx() {
     local python_script="${SCRIPTS_DIR}/nginx_orchestrator.py"
@@ -186,13 +181,7 @@ configure_nginx() {
     fi
 
     log_info "Calling nginx orchestrator: $python_script ${python_args[*]:-}"
-
-    # Expects these arguments
-    #   urlname = sys.argv[1]
-    #   container = sys.argv[2]
-    #   port = int(sys.argv[3])
-     
-    # For now, only sending in container name
+    
     if ! python3 "$python_script" "${python_args[@]}"; then
         log_error "nginx orchestrator failed for args: ${python_args[*]:-}"
         return 1
@@ -212,6 +201,7 @@ Theia IDE containers, and updates the nginx config to route traffic to them.
 
 Options:
   -v, --verbose         Enable verbose output
+  -n|--dry-run          Disabes execution
   -h, --help            Show this help message
 
 Examples:
