@@ -11,13 +11,11 @@
 #
 # Usage:
 #   SCRIPT IS MEANT TO BE RAN AS A SIDECART IN THE DOCKER COMPOSE TO POLL
-#   ./orchestrator.sh [--config <file>] [--dry-run] [--verbose]
+#   ./orchestrator.sh [--dry-run] [--verbose]
 #
 # Exit Codes:
 #   0 - Success
 #   1 - General error
-#   2 - Configuration error
-#   3 - Dependency error
 ################################################################################
 
 # Disable pipefail to let polling loop continue through failures
@@ -30,7 +28,6 @@ readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 readonly LOG_DIR="${SCRIPT_DIR}/../logs"
 readonly LOG_FILE="${LOG_DIR}/${SCRIPT_NAME%.sh}.log"
-readonly DEFAULT_CONFIG="${SCRIPT_DIR}/../config.yaml"
 readonly JOBS_DIR="./uploads"
 readonly PROJECTS_DIR="./projects"
 readonly SCRIPTS_DIR="./scripts"
@@ -43,10 +40,9 @@ readonly YELLOW='\033[1;33m'
 readonly BLUE='\033[0;34m'
 readonly NC='\033[0m'
 
-# Runtime flags (set by parse_args)
-CONFIG_FILE="$DEFAULT_CONFIG"
-DRY_RUN=false
-VERBOSE=false
+# Runtime flags                                                                                                                                                                                                                        
+DRY_RUN=false                                                                                                                                                                                                                          
+VERBOSE=false  
 
 # ------------------------------------------------------------------------------
 # Discord webhooks
@@ -57,57 +53,6 @@ source "${SCRIPT_DIR}/../libs/discord-webhooks.sh"
 # Logging
 # ------------------------------------------------------------------------------
 source "${SCRIPT_DIR}/../libs/logging.sh"
-
-# ------------------------------------------------------------------------------
-# Dependency and environment checks
-# ------------------------------------------------------------------------------
-
-# check_dependencies — verify required external commands are available
-# Args: space-separated list of command names
-# Returns: 0 if all present, exits with code 3 if any are missing
-check_dependencies() {
-    local deps=("$@")
-    local missing=()
-
-    for dep in "${deps[@]}"; do
-        if ! command -v "$dep" &>/dev/null; then
-            missing+=("$dep")
-        fi
-    done
-
-    if [[ ${#missing[@]} -gt 0 ]]; then
-        log_error "Missing required dependencies: ${missing[*]}"
-        log_error "Install them and try again."
-        exit 3
-    fi
-
-    log_info "All dependencies present: ${deps[*]}"
-}
-
-# ------------------------------------------------------------------------------
-# Configuration
-# ------------------------------------------------------------------------------
-
-# load_config — validate that the config file exists and is readable
-# TODO: Expand this function to actually parse your config (YAML, JSON, or env vars)
-load_config() {
-    local config_file="$1"
-
-    if [[ ! -f "$config_file" ]]; then
-        log_error "Config file not found: $config_file"
-        exit 2
-    fi
-
-    if [[ ! -r "$config_file" ]]; then
-        log_error "Config file is not readable: $config_file"
-        exit 2
-    fi
-
-    log_info "Loaded configuration from: $config_file"
-
-    # TODO: Parse config values into variables. Example for a YAML key:
-    #   MY_SETTING=$(grep '^my_setting:' "$config_file" | awk '{print $2}')
-}
 
 # ------------------------------------------------------------------------------
 # Core logic
@@ -213,20 +158,15 @@ unzip_project() {
     fi
 
     if ! unzip -o -qq -d "$proj_dir" "$zipped_project"; then
-        # Output capture also captures logging
         disc_msg_failure "Failed to unzip project archive" "creation" "$stripped_proj_name"
         return 1
     else
-        # Output capture also captures logging
-        # log_success "Project \"${stripped_proj_name}\" was successfully unzipped. Deleting ${zipped_project}..."
         chmod -R 777 "$proj_dir"
         if ! rm -rf "$zipped_project"; then
             log_error "Failed to remove ${zipped_project} — job may be processed again."
         fi
         echo "$proj_dir"
     fi
-    # Output capture also captures logging
-    # log_success "Project unzip complete!"
 }
 
 # configure_nginx — invoke the Python processor component
@@ -271,14 +211,12 @@ Sidecar orchestration script that polls for uploaded zip files, provisions
 Theia IDE containers, and updates the nginx config to route traffic to them.
 
 Options:
-  -c, --config <file>   Path to config file (default: $DEFAULT_CONFIG)
-  -n, --dry-run         Show what would be done without making changes
   -v, --verbose         Enable verbose output
   -h, --help            Show this help message
 
 Examples:
   $SCRIPT_NAME
-  $SCRIPT_NAME --config custom.yaml --dry-run
+  $SCRIPT_NAME --dry-run
   $SCRIPT_NAME --verbose
 EOF
 }
@@ -286,10 +224,6 @@ EOF
 parse_args() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
-            -c|--config)
-                CONFIG_FILE="$2"
-                shift 2
-                ;;
             -n|--dry-run)
                 DRY_RUN=true
                 shift
@@ -321,11 +255,6 @@ main() {
 
     log_info "=== ${SCRIPT_NAME} starting ==="
     [[ "$DRY_RUN" == true ]] && log_warn "Dry-run mode enabled — no changes will be made."
-
-    # TODO: Decide if we need the check deps and load config
-    # check_dependencies python3
-
-    # load_config "$CONFIG_FILE"
 
     poll_for_jobs
 
