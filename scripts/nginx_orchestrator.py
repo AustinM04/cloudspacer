@@ -14,25 +14,11 @@
 # 5: emove_route method is needed for when containers get killed
 
 import os
-import json
 import subprocess
 import sys
-from typing import Any
-from datetime import datetime, timezone
 
 BASE_DIR = os.path.dirname(__file__)                                                                                                                                                                                
 NGINX_DIR = os.path.join(BASE_DIR, "../nginx/conf/codespaces")                                                                                                                                                      
-JSON_FILE = os.path.join(BASE_DIR, "../data/routes.json")
-
-def load_routes() -> dict[str, Any]:
-    if not os.path.exists(JSON_FILE):
-        return {}
-    
-    try:
-        with open(JSON_FILE, "r") as f:
-            return json.load(f)
-    except json.JSONDecodeError:
-        return {}
 
 def add_route(urlname: str):
     # creates a .conf file with the route block
@@ -63,46 +49,6 @@ location /dev/{urlname}/ {{
     with open(path, "w") as f:
         f.write(conf.strip() + "\n")
 
-def update_json(urlname: str):
-    # updates the json with container information
-    
-    # get the container data
-    routes = load_routes()
-
-    # get date
-    now = datetime.now(timezone.utc).isoformat()
-    last_access = None
-
-    # add the new object
-    routes[urlname] = {
-        "created": now, 
-        "last_access": last_access 
-    }
-
-    # write to the file itself
-    with open(JSON_FILE, "w") as f:
-        json.dump(routes, f, indent=2)
-
-def remove_route(urlname: str):
-    # remove the container from the .json, and its corresponding .conf
-    
-    # get json data
-    routes = load_routes()
-
-    # remove this container
-    routes.pop(urlname, None)
-    
-    # rewrite file
-    with open(JSON_FILE, "w") as f:
-        json.dump(routes, f, indent=2)
-    
-    # now search for and delete .conf file
-    filename = f"{urlname}.conf"
-    path = os.path.join(NGINX_DIR, filename)
-
-    if os.path.exists(path):
-        os.remove(path)
-
 def reload_nginx():
     # reload the nginx container
     subprocess.run([
@@ -116,7 +62,6 @@ def main():
     urlname = sys.argv[1]
 
     add_route(urlname)
-    update_json(urlname)
     reload_nginx()
 
 if __name__ == "__main__":
