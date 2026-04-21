@@ -37,7 +37,7 @@ fi
 
 # Guard against multiple sourcing
 # Change LOGGING_LOADED to match your library name (e.g., STRING_UTILS_LOADED)
-if [[ -n "${DISCORD-WEBHOOKS_LOADED:-}" ]]; then
+if [[ -n "${DISCORD_WEBHOOKS_LOADED:-}" ]]; then
     return 0
 fi
 readonly DISCORD_WEBHOOKS_LOADED=1
@@ -163,8 +163,7 @@ disc_msg() {
                         \"value\": \"$link\",
                         \"inline\": true
                     }
-
-                ]
+                ],
                 \"footer\": { \"text\": \"${AVATAR_NAME} • ${timestamp}\", \"icon_url\": \"${AVATAR_URL}\" }
             }]
          }" \
