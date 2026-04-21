@@ -93,9 +93,9 @@ readonly EMOJI_FAILURE="❌ "
 #
 # Arguments:
 #   $1 - The outcome of creating a codespace
-#   $2 - The operation being preformed 
-#   $3 - The name of the project
-#   $4 - The message string to be sent to discord server
+#   $2 - The message string to be sent to discord server
+#   $3 - The operation being preformed 
+#   $4 - The name of the project
 #   $5 - The link to the generated codespace
 #
 # Returns:
@@ -131,7 +131,7 @@ disc_msg() {
     title="${emoji} [${outcome}] Codespace for ${project} ${operation} ${title_info}"
     
     
-    curl -H "Content-Type: application/json" \
+    status_code=$(curl -H "Content-Type: application/json" \
          -X POST \
          -d "{
             \"embeds\": [{
@@ -167,8 +167,12 @@ disc_msg() {
                 \"footer\": { \"text\": \"${AVATAR_NAME} • ${timestamp}\", \"icon_url\": \"${AVATAR_URL}\" }
             }]
          }" \
-         "$WEBHOOK_URL" > /dev/null 2>&1
-
+         -s -o /dev/null -w "%{http_code}" "$WEBHOOK_URL")
+    if [[ "$status_code" == "400" ]]; then
+        echo "SUCCESS: Discord message sent successfully. Status code: ${status_code}}"
+    else
+        echo "ERROR: Could not send discord message. Status code: ${status_code}}"
+    fi
 }
 
 # Sends a failure message to the discord channel
