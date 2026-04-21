@@ -106,9 +106,9 @@ readonly EMOJI_FAILURE="❌ "
 #   
 disc_msg() {
     local outcome="$1"
-    local operation="$2"
-    local project="$3"
-    local message=${4:-"No message provided"}
+    local message="$2"
+    local operation="$3"
+    local project="$4"
     local link=${5:-"No link provided"}
     local timestamp
     timestamp=$(date '+%Y-%m-%d %H:%M:%S')
@@ -172,7 +172,7 @@ disc_msg() {
 
 }
 
-# Logs a debug message for detailed troubleshooting
+# Sends a failure message to the discord channel
 # Usage: disc_msg_failure "message" "operation" "project"
 # Arguments:
 #   $1 - The message to be sent
@@ -185,8 +185,8 @@ disc_msg_failure() {
     disc_msg "FAILURE" "$1" "$2" "$3"
 }
 
-# Logs an informational message to standard output
-# Usage: log_info "message" "operation" "project" "https://link.to/codespace" 
+# Sends a success message to the discord channel
+# Usage: disc_msg_success "message" "operation" "project" "https://link.to/codespace" 
 # Arguments:
 #   $1 - The message to log
 #   $2 - The operation being preformed 
