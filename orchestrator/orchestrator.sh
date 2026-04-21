@@ -49,52 +49,14 @@ DRY_RUN=false
 VERBOSE=false
 
 # ------------------------------------------------------------------------------
+# Discord webhooks
+# ------------------------------------------------------------------------------
+source "${SCRIPT_DIR}/../libs/discord-webhooks.sh"
+
+# ------------------------------------------------------------------------------
 # Logging
 # ------------------------------------------------------------------------------
-
-# Initialize the log directory and file
-init_logging() {
-    mkdir -p "$LOG_DIR" || {
-        echo "ERROR: Cannot create log directory: $LOG_DIR" >&2
-        exit 1
-    }
-    touch "$LOG_FILE"
-}
-
-# log_info "message"  — write an INFO entry to the log file and stdout
-log_info() {
-    local message="$1"
-    local timestamp
-    timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-    echo "${timestamp} [INFO]  ${SCRIPT_NAME}: ${message}" | tee -a "$LOG_FILE"
-}
-
-# log_warn "message"  — write a WARN entry (yellow on console)
-log_warn() {
-    local message="$1"
-    local timestamp
-    timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-    echo "${timestamp} [WARN]  ${SCRIPT_NAME}: ${message}" | tee -a "$LOG_FILE"
-    echo -e "${YELLOW}WARN: ${message}${NC}" >&2
-}
-
-# log_error "message"  — write an ERROR entry (red on console) and to stderr
-log_error() {
-    local message="$1"
-    local timestamp
-    timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-    echo "${timestamp} [ERROR] ${SCRIPT_NAME}: ${message}" | tee -a "$LOG_FILE" >&2
-    echo -e "${RED}ERROR: ${message}${NC}" >&2
-}
-
-# log_success "message"  — write a success confirmation (green on console)
-log_success() {
-    local message="$1"
-    local timestamp
-    timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-    echo "${timestamp} [INFO]  ${SCRIPT_NAME}: ${message}" | tee -a "$LOG_FILE"
-    echo -e "${GREEN}✓ ${message}${NC}"
-}
+source "${SCRIPT_DIR}/../libs/logging.sh"
 
 # ------------------------------------------------------------------------------
 # Dependency and environment checks
@@ -207,7 +169,12 @@ setup_codespaces() {
         local proj_path=$(unzip_project "$job")
         local proj_name=$(basename "$proj_path")
         local container_name=$(python3 "$codespaces_script" "$proj_path" "$proj_name")
-        configure_nginx "$container_name"
+
+        if configure_nginx "$container_name"; then
+          disc_msg_success "Codespace is ready" "creation" "$proj_name" "/dev/${proj_name}/"
+        else
+            disc_msg_failure "Codespace setup failed during nginx configuration" "creation" "$proj_name"
+        fi
     done
 
     log_success "Step two complete."
@@ -236,7 +203,7 @@ unzip_project() {
 
     if ! unzip -o -qq -d "$proj_dir" "$zipped_project"; then
         # Output capture also captures logging
-        # log_error "Attempt to unzip ${zipped_project} was unsuccessful. Deleting ${zipped_project}..."
+        disc_msg_failure "Failed to unzip project archive" "creation" "$stripped_proj_name"
         return 1
     else
         # Output capture also captures logging
