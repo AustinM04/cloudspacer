@@ -32,7 +32,7 @@
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "Error: This is a library file and should not be executed directly."
     echo "Usage: source ${BASH_SOURCE[0]}"
-    exit 1
+    return 1
 fi
 
 # Guard against multiple sourcing
@@ -201,12 +201,12 @@ disc_msg_success() {
 
 if ! command -v curl &> /dev/null; then
     echo "Curl is not installed, this is a main dependancy. Please install curl and try again."
-    exit 1
+    return 1
 fi
 
 if ! command -v jq &> /dev/null; then
     echo "jq is not installed, this is a main dependancy. Please install jq and try again."
-    exit 1
+    return 1
 fi
 
 #
