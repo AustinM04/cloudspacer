@@ -7,8 +7,7 @@
 # polling loop to check for new jobs (uploaded zip files). When a zip file is 
 # found, the setup-theia-container.py script will be ran and create a new docker
 # container. Once the docker container is created, the nginx_orchestrator.py 
-# is called to edit the nginx config to include the new containers. The polling
-# loop is cheap since it is only doing ls and wc -l.
+# is called to edit the nginx config to include the new containers.
 #
 # Usage:
 #   SCRIPT IS MEANT TO BE RAN AS A SIDECART IN THE DOCKER COMPOSE TO POLL
@@ -35,6 +34,7 @@ readonly DEFAULT_CONFIG="${SCRIPT_DIR}/../config.yaml"
 readonly JOBS_DIR="./uploads"
 readonly PROJECTS_DIR="./projects"
 readonly SCRIPTS_DIR="./scripts"
+readonly WEBSITE_BASE="https://cloudspacer.com"
 
 # Color codes
 readonly RED='\033[0;31m'
@@ -110,7 +110,7 @@ load_config() {
 }
 
 # ------------------------------------------------------------------------------
-# Core logic — replace these stubs with your actual tool's functionality
+# Core logic
 # ------------------------------------------------------------------------------
 
 # poll_for_jobs — Polling loop to find pending jobs (uploaded zips)
@@ -119,32 +119,28 @@ load_config() {
 poll_for_jobs() {
     log_info "Starting to poll for jobs..."
 
-    # Tips:
-    #   - Use 'local' for all variables inside functions
-    #   - Return 1 (don't exit) on non-fatal errors so the caller can decide
-    #   - Write meaningful log messages at each stage
-    #
-    # Example pattern:
-    #   local input_dir="$1"
-    #   if [[ ! -d "$input_dir" ]]; then
-    #       log_error "Input directory does not exist: $input_dir"
-    #       return 1
-    #   fi
-
     if [[ "$DRY_RUN" == true ]]; then
         log_info "[DRY RUN] Would execute step one — skipping."
         return 0
+    fi
+
+    if [[ ! -d "$JOBS_DIR" ]]; then
+        log_error "Jobs directory does not exist: $JOBS_DIR"
+        return 1
     fi
 
     # Polling loop to check if an nginx config needs to be changed
     while :;
     do
         # Check for pending jobs
-        local pending_jobs=$(ls "$JOBS_DIR" | wc -l)
+        local pending_jobs
+        pending_jobs=$(find "$JOBS_DIR" -maxdepth 1 -type f -name "*.zip" | wc -l)
         if [[ "$pending_jobs" -gt 0 ]]; then
             # If pending jobs are found, setup workspaces
-            log_info "${pending_jobs} Pending jobs were found... "
-            setup_codespaces
+            log_info "${pending_jobs} pending job(s) found..."
+            if ! setup_codespaces; then
+                log_error "setup_codespaces encountered failures — see above for details."
+            fi
         fi
         sleep 2
 
@@ -162,22 +158,37 @@ setup_codespaces() {
         log_info "[DRY RUN] Would execute step two — skipping."
         return 0
     fi
+
+    if [[ ! -f "$codespaces_script" ]]; then
+        log_error "Setup theia container script does not exist"
+        return 1
+    fi
+
     local pending_jobs=()
-    readarray -d '' -t pending_jobs < <(find  "$JOBS_DIR" -type f -name "*.zip" -print0)
+    readarray -d '' -t pending_jobs < <(find "$JOBS_DIR" -type f -name "*.zip" -print0)
+    local failed=0
     for job in "${pending_jobs[@]}"; do
         log_info "Setting up codespace for ${job}..."
-        local proj_path=$(unzip_project "$job")
-        local proj_name=$(basename "$proj_path")
-        local container_name=$(python3 "$codespaces_script" "$proj_path" "$proj_name")
+
+        local proj_path
+        proj_path=$(unzip_project "$job") || { log_error "Failed to unzip ${job} — skipping."; (( failed++ )); continue; }
+        local proj_name
+        proj_name=$(basename "$proj_path")
+
+        local container_name
+        container_name=$(python3 "$codespaces_script" "$proj_path" "$proj_name") || { log_error "Container setup failed for ${proj_name} — skipping."; (( failed++ )); continue; }
 
         if configure_nginx "$container_name"; then
-          disc_msg_success "Codespace is ready" "creation" "$proj_name" "/dev/${proj_name}/"
+            disc_msg_success "Codespace is ready" "creation" "$proj_name" "${WEBSITE_BASE}/dev/${proj_name}/"
         else
+            log_error "nginx configuration failed for ${proj_name}."
             disc_msg_failure "Codespace setup failed during nginx configuration" "creation" "$proj_name"
+            (( failed++ ))
         fi
     done
 
-    log_success "Step two complete."
+    [[ "$failed" -gt 0 ]] && log_warn "${failed} job(s) failed during codespace setup." && return 1
+    log_success "Codespace setup complete."
 }
 
 # unzip_project
@@ -209,7 +220,9 @@ unzip_project() {
         # Output capture also captures logging
         # log_success "Project \"${stripped_proj_name}\" was successfully unzipped. Deleting ${zipped_project}..."
         chmod -R 777 "$proj_dir"
-        rm -rf "$zipped_project"
+        if ! rm -rf "$zipped_project"; then
+            log_error "Failed to remove ${zipped_project} — job may be processed again."
+        fi
         echo "$proj_dir"
     fi
     # Output capture also captures logging
@@ -240,7 +253,10 @@ configure_nginx() {
     #   port = int(sys.argv[3])
      
     # For now, only sending in container name
-    python3 "$python_script" "${python_args[@]}"
+    if ! python3 "$python_script" "${python_args[@]}"; then
+        log_error "nginx orchestrator failed for args: ${python_args[*]:-}"
+        return 1
+    fi
 }
 
 # ------------------------------------------------------------------------------
@@ -251,7 +267,8 @@ usage() {
     cat <<EOF
 Usage: $SCRIPT_NAME [OPTIONS]
 
-TODO: Replace this description with what your tool actually does.
+Sidecar orchestration script that polls for uploaded zip files, provisions
+Theia IDE containers, and updates the nginx config to route traffic to them.
 
 Options:
   -c, --config <file>   Path to config file (default: $DEFAULT_CONFIG)
