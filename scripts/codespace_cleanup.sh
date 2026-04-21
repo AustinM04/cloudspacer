@@ -25,6 +25,9 @@ readonly CONTAINER_DELETE=14
 # logging library
 source "${SCRIPT_DIR}/../libs/logging.sh"
 
+# webhooks library
+source "${SCRIPT_DIR}/../libs/discord-webhooks.sh"
+
 
 loop_logs() {
     # loop through log files and perform actions for each file
@@ -57,20 +60,23 @@ process_log() {
 
     # based on the time since access, perform different actions
     if (( age >= CONTAINER_DELETE ));  then
-        # TODO: replace with webhooks
         log_info "Deleting container $name"
 
         # handle container removal
         if docker stop "$name" 2>/dev/null; then
             log_success "Container $name stopped"
+            disc_msg_success "Container stopped" "removal" "$name"
         else 
             log_error "Could not stop container $name! Could already be stopped"
+            disc_msg_failure "Stop failed or already stopped" "removal" "$name"
         fi
 
         if docker rm "$name" 2>/dev/null; then
             log_success "Container $name removed"
+            disc_msg_success "Container deleted" "removal" "$name"
         else 
             log_error "Could not remove container $name!"
+            disc_msg_failure "Container deletion failed" "removal" "$name"
         fi
 
         # handle dependency removal
@@ -87,8 +93,9 @@ process_log() {
         RELOAD_NGINX=1
 
     elif (( age >= CONTAINER_WARN )); then
-        # TODO: replace with webhooks
-        log_info "Container $name appears to be unused. Will be deleted soon"
+        # warn about impending deletion
+        disc_msg_warn "Inactive for 3+ days" "removal pending" "$name"
+        log_info "Warning sent about container $name"
     else 
         :
     fi

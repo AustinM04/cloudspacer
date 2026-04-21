@@ -52,11 +52,13 @@ readonly LIB_VERSION="0.1.0"
 # Color variables
 readonly COLOR_SUCCESS="2021216"   # Green
 readonly COLOR_FAILURE="16711680"    # Red
+readonly COLOR_WARN="16766720"      # Yellow
 
 # Emojis for each log level
 readonly EMOJI_TECHNOLOGIST="🧑‍💻 "
 readonly EMOJI_SUCCESS="✅ "
 readonly EMOJI_FAILURE="❌ "
+readonly EMOJI_WARN="⚠️ "
 
 # Library variables
 # Define any variables needed by your library functions
@@ -119,10 +121,14 @@ disc_msg() {
         color="$COLOR_SUCCESS"
         emoji="$EMOJI_SUCCESS"
         title_info="was successful!"
-    else
+    elif [[ "$outcome" == "FAILURE" ]]; then
         color="$COLOR_FAILURE"
         emoji="$EMOJI_FAILURE"
         title_info="failed! "
+    else
+        color="$COLOR_WARN"
+        emoji="$EMOJI_WARN"
+        title_info="Visit soon to reset time!"
     fi
 
     
@@ -191,6 +197,20 @@ disc_msg_failure() {
 #   None
 disc_msg_success() {
     disc_msg "SUCCESS" "$1" "$2" "$3" "$4"
+}
+
+# Sends a warning message to the discord channel
+# Usage: disc_msg_warn "message" "operation" "project"
+# Arguments:
+#   $1 - The message to be sent
+#        "Pending removal"
+#   $2 - The operation being preformed 
+#        Valid inputs: "will be removed"
+#   $3 - The name of the project
+# Returns:
+#   None
+disc_msg_warn() {
+    disc_msg "WARNING" "$1" "$2" "$3"
 }
 
 # ==============================================================================
