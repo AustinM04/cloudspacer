@@ -45,9 +45,9 @@ services:
     restart: always
     environment:
       - HOST_PROJECTS_DIR=/home/austinm04/project7-cooler-devops/projects
-      - WEBHOOK_URL="Your webhook url here"
-      - AVATAR_URL="https://media.istockphoto.com/id/1409839764/vector/cute-little-robot-smiling-robotics-and-technology-kawaii-robot.jpg?s=612x612&w=0&k=20&c=qV3NO5VjN6UWdqWXDaKoFEAxt2o0ak0_jQRmM_JVGV4="
-      - AVATAR_NAME="Cloudspacer Kevin"
+      - WEBHOOK_URL=<your webhook url here>
+      - AVATAR_URL=<your avatar icon url here>
+      - AVATAR_NAME=<your desired bot name>
     volumes:
       - ./scripts:/usr/local/bin/scripts
       - ./projects:/usr/local/bin/projects
@@ -58,6 +58,19 @@ services:
       - ./libs:/usr/local/libs
     networks:
       - theia-ide
+  dozzle:
+    container_name: dozzle
+    image: amir20/dozzle:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./dozzle:/data
+    environment:
+      - DOZZLE_ENABLE_ACTIONS=true
+      - DOZZLE_AUTH_PROVIDER=simple
+      - DOZZLE_BASE=/dozzle
+    networks:
+      - theia-ide
+      - frontend
 networks:
   theia-ide:
     name: theia-ide
