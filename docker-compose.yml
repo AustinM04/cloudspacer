@@ -72,19 +72,20 @@ services:
       - DOZZLE_BASE=/dozzle
     networks:
       - admin
-  portainer:
-    container_name: portainer
-    image: portainer/portainer-ce:lts
-    restart: always
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./portainer:/data
-    command:
-      - "--base-url=/portainer"
-      - "--http-enabled"
-      - "--trusted-origins=cloudspacer.com"
-    networks:
-      - admin
+  # Reintroduce portainer in future feature rollout
+  # portainer:
+  #   container_name: portainer
+  #   image: portainer/portainer-ce:lts
+  #   restart: always
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     - ./portainer:/data
+  #   command:
+  #     - "--base-url=/portainer"
+  #     - "--http-enabled"
+  #     - "--trusted-origins=cloudspacer.com"
+  #   networks:
+  #     - admin
   grafana:
     image: grafana/grafana:latest                                                                                                                                                                                                          
     container_name: grafana                                                                                                                                                                                                                
