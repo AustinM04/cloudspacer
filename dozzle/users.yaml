@@ -1,0 +1,9 @@
+users:
+  # "admin" here is username THIS IS AN EXAMPLE 
+  admin:
+    email: me@email.net
+    name: Admin
+    # Generate with docker run -it --rm amir20/dozzle generate admin --password password --email me@email.net --name "Admin" 
+    password: 
+    filter:
+    roles:
