@@ -79,7 +79,10 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./portainer:/data
-    command: --base-url /portainer
+    command:
+      - "--base-url=/portainer"
+      - "--http-enabled"
+      - "--trusted-origins=https://cloudspacer.com"
     networks:
       - admin
   grafana:
