@@ -83,3 +83,6 @@ letsencrypt.log
 certbot.log
 .certbot.lock
 *private_key*
+
+# User Credentials
+users.yaml
