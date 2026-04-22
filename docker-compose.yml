@@ -44,10 +44,10 @@ services:
     build: ./orchestrator
     restart: always
     environment:
-      - HOST_PROJECTS_DIR=/home/austinm04/project7-cooler-devops/projects
-      - WEBHOOK_URL=<your webhook url here>
-      - AVATAR_URL=<your avatar icon url here>
-      - AVATAR_NAME=<your desired bot name>
+      - HOST_PROJECTS_DIR=${HOST_PROJECTS_DIR}
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      - AVATAR_URL=${AVATAR_URL}
+      - AVATAR_NAME=${AVATAR_NAME}
     volumes:
       - ./scripts:/usr/local/bin/scripts
       - ./projects:/usr/local/bin/projects
@@ -77,10 +77,10 @@ services:
     volumes:                                                                                                                                                                                                                             
       - ./grafana:/var/lib/grafana
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=<admin-password>
-      - GF_SERVER_ROOT_URL=https://cloudspacer.com/grafana
-      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
+      - GF_SERVER_ROOT_URL=${GF_SERVER_ROOT_URL}
+      - GF_SERVER_SERVE_FROM_SUB_PATH=${GF_SERVER_SERVE_FROM_SUB_PATH}
     restart: unless-stopped
     networks:
       - frontend
