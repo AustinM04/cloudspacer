@@ -127,7 +127,6 @@ services:
     restart: unless-stopped
     networks:
       - frontend
-      - theia-codespaces
   promtail:
     image: grafana/promtail:latest
     container_name: promtail
@@ -140,7 +139,6 @@ services:
     restart: unless-stopped
     networks:
       - frontend
-      - theia-codespaces
 networks:
   theia-ide:
     name: theia-ide
