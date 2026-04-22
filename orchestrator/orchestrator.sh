@@ -90,7 +90,7 @@ poll_for_jobs() {
         sleep 2
 
     done
-    log_warn "Polling exited..."
+    log_warning "Polling exited..."
 }
 
 # setup_codespaces
@@ -132,8 +132,8 @@ setup_codespaces() {
         fi
     done
 
-    [[ "$failed" -gt 0 ]] && log_warn "${failed} job(s) failed during codespace setup." && return 1
-    log_success "Codespace setup complete."
+    [[ "$failed" -gt 0 ]] && log_warning "${failed} job(s) failed during codespace setup." && return 1
+    log_info "Codespace setup complete."
 }
 
 # unzip_project
@@ -241,14 +241,13 @@ parse_args() {
 
 main() {
     parse_args "$@"
-    init_logging
-
+    
     log_info "=== ${SCRIPT_NAME} starting ==="
-    [[ "$DRY_RUN" == true ]] && log_warn "Dry-run mode enabled — no changes will be made."
+    [[ "$DRY_RUN" == true ]] && log_warning "Dry-run mode enabled — no changes will be made."
 
     poll_for_jobs
 
-    log_success "=== ${SCRIPT_NAME} finished successfully ==="
+    log_info "=== ${SCRIPT_NAME} finished successfully ==="
 }
 
 main "$@"
