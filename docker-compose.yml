@@ -9,7 +9,7 @@ services:
       - ./uploads:/app/uploads
       - ./projects:/app/projects
       - ./data:/app/data
-      - ./nginx/conf:/app/nginx/conf/codespaces/
+      - ./nginx/conf:/app/nginx/conf:ro
     ports:
       - "5000:5000"
     networks:
