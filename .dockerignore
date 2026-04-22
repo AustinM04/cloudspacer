@@ -1,0 +1,43 @@
+# Runtime data directories
+uploads/
+projects/
+data/
+access_logs/
+logs/
+
+# Monitoring and observability
+grafana/
+prometheus/
+uptime-kuma/
+dozzle/
+monitoring/
+portainer/
+
+# Certbot / TLS
+certbot/
+
+# Nginx (mounted at runtime)
+nginx/
+
+# Orchestrator (has its own build context)
+orchestrator/
+
+# Scripts and libs (mounted at runtime)
+scripts/
+libs/
+
+# Git
+.git/
+.github/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
