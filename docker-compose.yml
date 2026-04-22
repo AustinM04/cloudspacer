@@ -154,12 +154,11 @@ services:
       - AVATAR_URL=${AVATAR_URL}
       - AVATAR_NAME=${AVATAR_NAME}
     volumes:
-      - ./scripts:/usr/local/bin/scripts
-      - ./libs:/usr/local/bin/libs
-      - ./access_logs:/usr/local/bin/access_logs
-      - ./nginx/conf/codespaces:/usr/local/bin/nginx/conf/codespaces
-      - ./projects:/usr/local/bin/projects
-      - ./logs:/usr/local/bin/logs
+      - ./libs:/usr/local/libs
+      - ./access_logs:/usr/local/access_logs
+      - ./nginx/conf/codespaces:/usr/local/nginx/conf/codespaces
+      - ./projects:/usr/local/projects
+      - ./logs:/usr/local/logs
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - theia-ide
