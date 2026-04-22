@@ -78,7 +78,7 @@ services:
     restart: always
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - portainer_data:/data
+      - ./portainer:/data
     environment:
       - PORTAINER_BASE_URL=/portainer
     networks:
