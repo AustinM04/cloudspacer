@@ -11,6 +11,7 @@ prometheus/
 uptime-kuma/
 dozzle/
 monitoring/
+portainer/
 
 # Certbot / TLS
 certbot/
