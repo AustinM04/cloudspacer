@@ -71,7 +71,18 @@ services:
     networks:
       - theia-ide
       - frontend
-  grafana:                                                                                                                                                                                                                                 
+  portainer:
+    container_name: portainer
+    image: portainer/portainer-ce:lts
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    environment:
+      - PORTAINER_BASE_URL=/portainer
+    networks:
+      - frontend
+  grafana:
     image: grafana/grafana:latest                                                                                                                                                                                                          
     container_name: grafana                                                                                                                                                                                                                
     volumes:                                                                                                                                                                                                                             
