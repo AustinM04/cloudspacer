@@ -53,7 +53,8 @@ def reload_nginx():
     # reload the nginx container
     subprocess.run([
         "docker", "exec", "webserver",
-        "nginx", "-s", "reload"
+        "nginx", "-s", "reload",
+        check=True
     ])
 
 
