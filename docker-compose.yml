@@ -119,7 +119,7 @@ services:
     networks:
       - frontend
     environment:
-      - BASE_PATH=/status
+      - UPTIME_KUMA_BASE_PATH=/status
   loki:
     image: grafana/loki:latest
     container_name: loki
