@@ -110,6 +110,14 @@ services:
     restart: unless-stopped
     networks:
       - frontend
+  uptime-kuma:
+    image: louislam/uptime-kuma:latest
+    container_name: uptime-kuma
+    volumes:
+      - ./uptime-kuma:/app/data
+    restart: unless-stopped
+    networks:
+      - frontend
 networks:
   theia-ide:
     name: theia-ide
