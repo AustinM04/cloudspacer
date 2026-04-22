@@ -146,7 +146,7 @@ services:
       - monitoring
   codespace-cleanup:
       container_name: codespace-cleanup
-      build: ./scripts/cronjobs
+      build: ./cronjobs
       restart: unless-stopped
       environment:
         - WEBHOOK_URL=${WEBHOOK_URL}
