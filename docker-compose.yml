@@ -144,6 +144,24 @@ services:
     restart: unless-stopped
     networks:
       - monitoring
+  codespace-cleanup:
+    container_name: codespace-cleanup
+    build: ./cronjobs
+    restart: unless-stopped
+    init: true
+    environment:
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      - AVATAR_URL=${AVATAR_URL}
+      - AVATAR_NAME=${AVATAR_NAME}
+    volumes:
+      - ./libs:/usr/local/libs
+      - ./access_logs:/usr/local/access_logs
+      - ./nginx/conf/codespaces:/usr/local/nginx/conf/codespaces
+      - ./projects:/usr/local/projects
+      - ./logs:/usr/local/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - theia-ide
 networks:
   theia-ide:
     name: theia-ide

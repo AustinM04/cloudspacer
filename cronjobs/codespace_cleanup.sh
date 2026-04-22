@@ -54,9 +54,24 @@ process_log() {
     timestamp=$(echo "$last_line" | grep -o '\[[^]]*\]' | tr -d '[]')
 
     # compare the timestamp harvested to current time (time since access)
-    local access_unix=$(date -d "$timestamp" +%s)
+    local parsed_timestamp
+    parsed_timestamp=$(echo "$timestamp" | sed 's|/| |g; s|:| |1')
+    local access_unix
+    access_unix=$(date -d "$parsed_timestamp" +%s 2>/dev/null)
+    if [[ -z "$access_unix" ]]; then
+        log_error "Failed to parse timestamp '$timestamp' from $logfile — skipping"
+        return 0
+    fi
     local now_unix=$(date +%s)
     local age=$(( (now_unix - access_unix) / 86400))
+
+    # skip non-codespace containers (only process theia-ide containers)
+    local container_image
+    container_image=$(docker inspect --format='{{.Config.Image}}' "$name" 2>/dev/null || true)
+    if [[ "$container_image" != *"theia"* ]]; then
+        log_info "Skipping $name (not a codespace container)"
+        return 0
+    fi
 
     # based on the time since access, perform different actions
     if (( age >= CONTAINER_DELETE ));  then
