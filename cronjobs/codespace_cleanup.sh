@@ -58,6 +58,14 @@ process_log() {
     local now_unix=$(date +%s)
     local age=$(( (now_unix - access_unix) / 86400))
 
+    # skip non-codespace containers (only process theia-ide containers)
+    local container_image
+    container_image=$(docker inspect --format='{{.Config.Image}}' "$name" 2>/dev/null || true)
+    if [[ "$container_image" != *"theia"* ]]; then
+        log_info "Skipping $name (not a codespace container)"
+        return 0
+    fi
+
     # based on the time since access, perform different actions
     if (( age >= CONTAINER_DELETE ));  then
         log_info "Deleting container $name"
