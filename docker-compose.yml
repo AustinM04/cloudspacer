@@ -82,7 +82,7 @@ services:
     command:
       - "--base-url=/portainer"
       - "--http-enabled"
-      - "--trusted-origins=https://cloudspacer.com"
+      - "--trusted-origins=cloudspacer.com"
     networks:
       - admin
   grafana:
