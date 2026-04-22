@@ -110,16 +110,6 @@ services:
     restart: unless-stopped
     networks:
       - frontend
-  uptime-kuma:
-    image: louislam/uptime-kuma:2
-    container_name: uptime-kuma
-    volumes:
-      - ./uptime-kuma:/app/data
-    restart: unless-stopped
-    networks:
-      - frontend
-    environment:
-      - UPTIME_KUMA_BASE_PATH=/status
   loki:
     image: grafana/loki:latest
     container_name: loki
