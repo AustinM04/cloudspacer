@@ -111,7 +111,7 @@ services:
     networks:
       - frontend
   uptime-kuma:
-    image: louislam/uptime-kuma:latest
+    image: louislam/uptime-kuma:2
     container_name: uptime-kuma
     volumes:
       - ./uptime-kuma:/app/data
