@@ -43,8 +43,8 @@ fi
 readonly DISCORD_WEBHOOKS_LOADED=1
 
 # Library metadata (optional but recommended)
-readonly LIB_NAME=$(basename "${BASH_SOURCE[0]}")
-readonly LIB_VERSION="0.1.0"
+readonly DISCORD_LIB_NAME=$(basename "${BASH_SOURCE[0]}")
+readonly DISCORD_LIB_VERSION="0.1.0"
 
 # Library constants
 # Define any constants needed by your library functions
@@ -138,24 +138,28 @@ disc_msg() {
 
     local payload
     payload=$(jq -n \
-        --arg title   "$title" \
-        --argjson color "$color" \
-        --arg project  "$project" \
-        --arg operation "$operation" \
-        --arg outcome  "$outcome" \
-        --arg message  "$message" \
-        --arg link     "$link" \
-        --arg footer   "${AVATAR_NAME} • ${timestamp}" \
-        --arg icon     "$AVATAR_URL" \
-        '{embeds: [{
-            title: $title,
-            color: $color,
-            fields: [
-                {name: "Project",   value: $project,   inline: true},
-                {name: "Operation", value: $operation, inline: true},
-                {name: "Outcome",   value: $outcome,   inline: true},
-                {name: "Message",   value: $message,   inline: true},
-                {name: "Link",      value: $link,      inline: true}
+        --arg avatar_url    "$AVATAR_URL" \
+        --arg username      "$AVATAR_NAME" \
+        --arg title         "$title" \
+        --argjson color     "$color" \
+        --arg project       "$project" \
+        --arg operation     "$operation" \
+        --arg outcome       "$outcome" \
+        --arg message       "$message" \
+        --arg link          "$link" \
+        --arg footer        "${AVATAR_NAME} • ${timestamp}" \
+        --arg icon          "$AVATAR_URL" \
+        '{  avatar_url: $avatar_url,
+            username: $username,
+            embeds: [{
+                title: $title,
+                color: $color,
+                fields: [
+                    {name: "Project",   value: $project,   inline: true},
+                    {name: "Operation", value: $operation, inline: true},
+                    {name: "Outcome",   value: $outcome,   inline: true},
+                    {name: "Message",   value: $message,   inline: true},
+                    {name: "Link",      value: $link,      inline: true}
             ],
             footer: {text: $footer, icon_url: $icon}
         }]}')

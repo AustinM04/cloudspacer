@@ -41,7 +41,7 @@ to use
 def main():
     if len(sys.argv) < 2:
         logger.error("No path to project provided")
-        return 1
+        sys.exit(1)
 
     name = sys.argv[2] if len(sys.argv) >= 3 else None
     container = create_codespace(sys.argv[1], name)

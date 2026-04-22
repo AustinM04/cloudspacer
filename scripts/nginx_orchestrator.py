@@ -54,7 +54,7 @@ def reload_nginx():
     subprocess.run([
         "docker", "exec", "webserver",
         "nginx", "-s", "reload"
-    ])
+    ], check=True)
 
 
 

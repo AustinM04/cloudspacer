@@ -64,7 +64,7 @@ process_log() {
 
         # handle container removal
         if docker stop "$name" 2>/dev/null; then
-            log_success "Container $name stopped"
+            log_info "Container $name stopped"
             disc_msg_success "Container stopped" "removal" "$name"
         else 
             log_error "Could not stop container $name! Could already be stopped"
@@ -72,7 +72,7 @@ process_log() {
         fi
 
         if docker rm "$name" 2>/dev/null; then
-            log_success "Container $name removed"
+            log_info "Container $name removed"
             disc_msg_success "Container deleted" "removal" "$name"
         else 
             log_error "Could not remove container $name!"
@@ -82,21 +82,21 @@ process_log() {
         # handle dependency removal
         # remove logfile
         if rm -f "${logfile}"; then
-            log_success "$logfile removed"
+            log_info "$logfile removed"
         else
             log_error "Error removing $logfile"
         fi
 
         # remove .conf file
         if rm -f "${NGINX_DIR}/${name}.conf"; then
-            log_success "${name}.conf removed"
+            log_info "${name}.conf removed"
         else
             log_error "Error removing ${name}.conf"
         fi
 
         # remove project data
         if rm -rf "${PROJECTS_DIR}/${name}/"; then
-            log_success "Project data removed (${PROJECTS_DIR}/${name}/)"
+            log_info "Project data removed (${PROJECTS_DIR}/${name}/)"
         else
             log_error "Error removing project data (${PROJECTS_DIR}/${name}/)"
         fi
@@ -114,7 +114,6 @@ process_log() {
 }
 
 main() {
-    init_logging
     loop_logs
     [[ "$RELOAD_NGINX" -eq 1 ]] && docker exec webserver nginx -s reload
 }
