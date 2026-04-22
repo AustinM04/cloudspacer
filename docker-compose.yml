@@ -1,6 +1,7 @@
 services:
   web-app:
     container_name: web-app
+    restart: always
     build:
       context: .
       dockerfile: Dockerfile
@@ -8,6 +9,7 @@ services:
       - ./uploads:/app/uploads
       - ./projects:/app/projects
       - ./data:/app/data
+      - ./nginx/conf:/app/nginx/conf/codespaces/
     ports:
       - "5000:5000"
     networks:
@@ -40,6 +42,7 @@ services:
   orchestrator:
     container_name: orchestrator
     build: ./orchestrator
+    restart: always
     environment:
       - HOST_PROJECTS_DIR=/home/austinm04/project7-cooler-devops/projects
       - WEBHOOK_URL="Your webhook url here"
@@ -52,6 +55,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/usr/local/bin/data
       - ./nginx/conf:/usr/local/bin/nginx/conf
+      - ./libs:/usr/local/bin/libs
     networks:
       - theia-ide
 networks:
